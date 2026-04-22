@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.env
+
+# Project specific
+data/logs/*.log
+data/*.json
+!data/notes.json
+model/
+.cache/
+.spotify_token.cache
+
+# IDEs
+.vscode/
+.idea/
+.DS_Store

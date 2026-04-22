@@ -1,0 +1,15 @@
+[Unit]
+Description=Sam Vocal Assistant - Système de Supervision et de Contrôle
+After=network.target pipewire.service
+
+[Service]
+Type=simple
+WorkingDirectory=/home/samson/argentIA/assistant_voix
+ExecStart=/home/samson/argentIA/assistant_voix/.venv/bin/python3 /home/samson/argentIA/assistant_voix/main.py --web
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

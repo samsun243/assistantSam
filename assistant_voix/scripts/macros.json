@@ -1,0 +1,16 @@
+{
+  "ferme tout": [
+    "pkill firefox",
+    "pkill chrome",
+    "pkill spotify"
+  ],
+  "mode travail": [
+    "xdg-open https://github.com &",
+    "xdg-open https://stackoverflow.com &",
+    "code &"
+  ],
+  "mode détente": [
+    "xdg-open https://youtube.com &",
+    "xdg-open https://spotify.com &"
+  ]
+}

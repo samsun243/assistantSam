@@ -1,0 +1,17 @@
+ccxt
+pandas
+pandas_ta
+python-dotenv
+ta-lib
+fastapi
+uvicorn
+vaderSentiment
+python-telegram-bot
+scikit-learn
+torch
+openai
+oandapyV20
+qiskit
+
+# HFT Rust Compilation
+maturin

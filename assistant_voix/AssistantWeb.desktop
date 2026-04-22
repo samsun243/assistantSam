@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Name=Assistant Vocal Web
+Comment=Lance l'assistant vocal avec l'interface web
+Exec=/mnt/Samson/Mes_Projet_Debian/assistant_voix/run.sh --web
+Icon=/mnt/Samson/Mes_Projet_Debian/assistant_voix/web/static/favicon.png
+Terminal=true
+Type=Application
+Categories=Utility;Application;

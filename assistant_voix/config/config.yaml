@@ -1,0 +1,59 @@
+language: fr
+logging:
+  backup_count: 5
+  file: data/logs/assistant.log
+  level: DEBUG
+  max_size_mb: 10
+model_path: model/vosk-model-small-fr-0.22
+plugins:
+  enabled:
+  - system
+  - web
+  - time
+  - media
+  - power
+  - network
+  - process
+  - window
+  - clipboard
+  - automation
+  - text_editor
+  - weather
+  - news
+  - system_monitor
+  - profiles
+  - spotify
+  - calendar
+  - reminder
+  - security
+  - notes
+  - file_manager
+security:
+  ai_model: gpt2
+  auto_execute_inferred_commands: false
+  command_timeout: 30
+  enable_whitelist: false
+  require_confirmation: true
+  use_ai_fallback: false
+speech_recognition:
+  block_size: 4000
+  energy_threshold: 100
+  pause_threshold: 0.5
+  sample_rate: 16000
+system:
+  password: VOTRE_MOT_DE_PASSE_ICI
+  typing_speed: 0.01
+  unlock_sequence:
+  - enter
+  - wait
+  - password
+  - enter
+text_to_speech:
+  rate: 150
+  voice: null
+  volume: 0.9
+ui:
+  color_output: true
+  mode: cli
+  show_transcription: true
+wake_word: sam

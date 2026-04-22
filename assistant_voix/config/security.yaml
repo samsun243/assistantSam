@@ -1,0 +1,60 @@
+# Security configuration
+
+# Commands that require vocal confirmation
+critical_commands:
+  - éteins le pc
+  - redémarre le système
+  - supprime définitivement
+  - arrête
+  - killall
+  - meurt
+  - mets en veille
+  - coupe le wifi
+
+# Whitelist of allowed commands (empty = all allowed)
+whitelist:
+  # include common safe binaries to avoid being blocked by default
+  - xdg-open
+  - gnome-terminal
+  - firefox
+  - code
+  - vlc
+  - hostname
+  - date
+  - df
+  - free
+  - scrot
+  - apt
+  - sudo
+
+
+# Blacklist of forbidden commands
+blacklist:
+  - rm -rf /
+  - mkfs
+  - dd if=
+
+# Commands that require confirmation
+require_confirmation_for:
+  - poweroff
+  - reboot
+  - shutdown
+  - rm -rf
+  - apt\ upgrade
+  - apt\ update
+  - dd
+  - mkfs
+  - killall
+
+# Maximum command length
+max_command_length: 500
+
+# Allowed command prefixes
+allowed_command_prefixes:
+  - xdg-open
+  - xdotool
+  - gnome-
+  - date
+  - df
+  - free
+  - scrot

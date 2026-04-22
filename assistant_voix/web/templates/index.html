@@ -1,0 +1,2347 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assistant Vocal Ultra — Premium</title>
+
+    <!-- Modern Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind & Core Libs -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        accent: 'var(--accent-color)',
+                        'accent-dark': 'var(--accent-dark)',
+                        'glass': 'rgba(255, 255, 255, 0.03)',
+                        'glass-border': 'rgba(255, 255, 255, 0.1)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        [x-cloak] { display: none !important; }
+
+        :root {
+            --accent: #38bdf8;
+            --accent-dark: #0284c7;
+            --bg: #030712;
+            --card-bg: rgba(17, 24, 39, 0.6);
+            --border: rgba(255, 255, 255, 0.08);
+            --glass: rgba(255, 255, 255, 0.03);
+            --glow: rgba(56, 189, 248, 0.2);
+        }
+
+        body {
+            background: var(--bg);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(56, 189, 248, 0.1) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .font-display { font-family: 'Outfit', sans-serif; }
+
+        /* Glassmorphism 2.0 */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            border-radius: 2rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(56, 189, 248, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(56, 189, 248, 0.1);
+            transform: translateY(-2px);
+        }        /* Bento Grid System */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            grid-auto-rows: minmax(160px, auto);
+            gap: 1.5rem;
+            width: 100%;
+        }
+
+        @media (min-width: 768px) {
+            .bento-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (min-width: 1024px) {
+            .bento-grid { grid-template-columns: repeat(4, 1fr); }
+            .bento-item-large { grid-column: span 2; grid-row: span 2; }
+            .bento-item-wide { grid-column: span 2; }
+            .bento-item-tall { grid-row: span 2; }
+        }
+
+        /* Essential Scroll Fix */
+        html, body {
+            height: 100%;
+            margin: 0;
+            overflow: hidden; /* Prevent body scroll */
+        }
+
+        #main-scroll {
+            height: 100%;
+            overflow-y: auto !important;
+            padding-bottom: 5rem;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Fix for mobile menu overlap */
+        .mobile-menu-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: var(--bg);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* Orb Custom Styles */
+        .orb-container {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            margin: 0 auto;
+        }
+
+        .orb {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, var(--accent), rgba(2, 132, 199, 0.4));
+            box-shadow: 0 0 50px rgba(56, 189, 248, 0.3);
+            transition: all 0.5s ease;
+        }
+
+        .orb-inner {
+            position: absolute;
+            inset: 20%;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+            z-index: 20;
+        }
+        /* Navigation Sidebar */
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.875rem 1.25rem;
+            border-radius: 1.25rem;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid transparent;
+            width: 100%;
+            text-align: left;
+        }
+
+        .sidebar-link:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(4px);
+        }
+
+        .sidebar-link.active {
+            color: white;
+            background: rgba(56, 189, 248, 0.1);
+            border-color: rgba(56, 189, 248, 0.2);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-link i {
+            width: 1.25rem;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        /* Custom Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        /* Gauge Styles */
+        .gauge-container {
+            position: relative;
+            width: 100px;
+            height: 100px;
+        }
+
+        .gauge-svg {
+            transform: rotate(-90deg);
+        }
+
+        .gauge-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.05);
+            stroke-width: 8;
+        }
+
+        .gauge-fill {
+            fill: none;
+            stroke: var(--accent);
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.8s ease;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+        .text-glow { text-shadow: 0 0 10px var(--accent); }
+        .bg-glow { box-shadow: 0 0 20px var(--glow); }
+    </style>
+</head>
+<body x-data="assistantApp()" x-init="init()" class="min-h-screen bg-bg text-white font-sans flex flex-col md:flex-row overflow-hidden selection:bg-accent/30">
+
+    <!-- Mobile Navigation Menu (Overlay) -->
+    <div x-show="toggleMobileMenu" 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 -translate-y-full"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 translate-y-0"
+         x-transition:leave-end="opacity-0 -translate-y-full"
+         class="fixed inset-0 z-[100] md:hidden glass-card m-0 rounded-none p-8 flex flex-col gap-6" x-cloak>
+        <div class="flex justify-between items-center mb-8">
+            <span class="font-display font-bold text-xl tracking-tight">MENU <span class="text-accent">SAM</span></span>
+            <button @click="toggleMobileMenu = false" class="text-white/40 hover:text-white">
+                <i class="fas fa-times text-2xl"></i>
+            </button>
+        </div>
+        <nav class="flex flex-col gap-4">
+            <button @click="switchTab('dashboard'); toggleMobileMenu = false" class="sidebar-link w-full text-left" :class="tab === 'dashboard' ? 'active' : ''">
+                <i class="fas fa-th-large"></i> <span>Tableau de bord</span>
+            </button>
+            <button @click="switchTab('chat'); toggleMobileMenu = false" class="sidebar-link w-full text-left" :class="tab === 'chat' ? 'active' : ''">
+                <i class="fas fa-comments"></i> <span>Discussion</span>
+            </button>
+            <button @click="switchTab('notes'); toggleMobileMenu = false" class="sidebar-link w-full text-left" :class="tab === 'notes' ? 'active' : ''">
+                <i class="fas fa-sticky-note"></i> <span>Notes & Mémos</span>
+            </button>
+            <button @click="switchTab('macros'); toggleMobileMenu = false" class="sidebar-link w-full text-left" :class="tab === 'macros' ? 'active' : ''">
+                <i class="fas fa-bolt"></i> <span>Automatisation</span>
+            </button>
+            <button @click="switchTab('files'); fetchFiles(); toggleMobileMenu = false" class="sidebar-link w-full text-left" :class="tab === 'files' ? 'active' : ''">
+                <i class="fas fa-folder-open"></i> <span>Explorateur</span>
+            </button>
+            <button @click="switchTab('remote'); toggleMobileMenu = false" class="sidebar-link w-full text-left" :class="tab === 'remote' ? 'active' : ''">
+                <i class="fas fa-desktop"></i> <span>Supervision Live</span>
+            </button>
+            <button @click="switchTab('settings'); toggleMobileMenu = false" class="sidebar-link w-full text-left" :class="tab === 'settings' ? 'active' : ''">
+                <i class="fas fa-sliders"></i> <span>Configuration</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Mobile Navigation Top Bar -->
+    <nav class="md:hidden glass-card m-4 px-6 py-4 flex items-center justify-between z-[60] border border-white/5">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-accent flex items-center justify-center shadow-lg shadow-accent/20">
+                <i class="fas fa-brain text-white"></i>
+            </div>
+            <span class="font-display font-bold text-white tracking-tight">SAM <span class="text-accent">CORE</span></span>
+        </div>
+        <button @click="toggleMobileMenu = true" class="text-white">
+            <i class="fas fa-bars-staggered text-xl"></i>
+        </button>
+    </nav>
+
+    <!-- Sidebar Navigation (Desktop) -->
+    <aside class="hidden md:flex w-72 glass-card m-6 mr-0 flex-col z-50 overflow-hidden">
+        <!-- Brand Header -->
+        <div class="p-8 pb-10 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-accent to-accent-dark flex items-center justify-center shadow-2xl shadow-accent/40 rotate-3">
+                <i class="fas fa-brain text-white text-2xl"></i>
+            </div>
+            <div>
+                <h1 class="font-display font-bold text-xl tracking-tight leading-none text-white">SAM <span class="text-accent">OS</span></h1>
+                <p class="text-[9px] uppercase tracking-[0.3em] font-bold text-white/40 mt-1">Intelligence Locale</p>
+            </div>
+        </div>
+
+        <!-- Links -->
+        <nav class="flex-1 px-4 space-y-2 overflow-y-auto custom-scrollbar">
+            <button @click="switchTab('dashboard')" class="sidebar-link w-full" :class="tab === 'dashboard' ? 'active' : ''">
+                <i class="fas fa-th-large"></i> <span>Tableau de bord</span>
+            </button>
+            <button @click="switchTab('chat')" class="sidebar-link w-full" :class="tab === 'chat' ? 'active' : ''">
+                <i class="fas fa-comments"></i> <span>Discussion</span>
+            </button>
+            <button @click="switchTab('notes')" class="sidebar-link w-full" :class="tab === 'notes' ? 'active' : ''">
+                <i class="fas fa-sticky-note"></i> <span>Notes & Mémos</span>
+            </button>
+            <button @click="switchTab('macros')" class="sidebar-link w-full" :class="tab === 'macros' ? 'active' : ''">
+                <i class="fas fa-bolt"></i> <span>Automatisation</span>
+            </button>
+            <button @click="switchTab('files'); fetchFiles()" class="sidebar-link w-full" :class="tab === 'files' ? 'active' : ''">
+                <i class="fas fa-folder-open"></i> <span>Explorateur</span>
+            </button>
+            <button @click="switchTab('remote')" class="sidebar-link w-full" :class="tab === 'remote' ? 'active' : ''">
+                <i class="fas fa-desktop"></i> <span>Supervision Live</span>
+            </button>
+            <button @click="switchTab('settings')" class="sidebar-link w-full" :class="tab === 'settings' ? 'active' : ''">
+                <i class="fas fa-sliders"></i> <span>Configuration</span>
+            </button>
+        </nav>
+
+        <!-- Status & System -->
+        <div class="p-6 border-t border-white/5 bg-white/[0.01]">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-2 h-2 rounded-full shadow-[0_0_10px_var(--accent)]" :class="connected ? 'bg-accent' : 'bg-red-500'"></div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-white/40" x-text="connected ? 'En Ligne' : 'Hors Ligne'"></span>
+                </div>
+            </div>
+            <div class="p-4 rounded-2xl bg-black/40 border border-white/5">
+                <p class="text-[8px] uppercase tracking-widest text-white/20 mb-1">Tailscale Node</p>
+                <code class="text-xs text-accent font-mono truncate block" x-text="status.tailscale_ip || '100.66.196.67'"></code>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col relative overflow-hidden">
+        
+        <!-- Header / Toolbar -->
+        <header class="h-24 flex items-center justify-between px-12 z-40 flex-shrink-0">
+            <div class="flex items-center gap-4">
+                <h2 class="font-display font-bold text-2xl text-white tracking-tight" x-text="tab === 'dashboard' ? 'Overview' : tab === 'notes' ? 'Knowledge Base' : tab === 'macros' ? 'Automation' : tab === 'files' ? 'File System' : tab === 'remote' ? 'Live Stream' : 'Terminal'"></h2>
+                <span class="w-1.5 h-1.5 rounded-full bg-accent animate-pulse"></span>
+            </div>
+            
+            <div class="flex items-center gap-8">
+                <div class="relative group cursor-pointer">
+                    <i class="fas fa-bell text-white/20 group-hover:text-white transition-colors"></i>
+                    <span x-show="notifications.length > 0" class="absolute -top-1 -right-1 w-2 h-2 bg-accent rounded-full ring-4 ring-bg"></span>
+                </div>
+                
+                <div class="flex items-center gap-4 pl-8 border-l border-white/5">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-xs font-bold text-white">Samson</p>
+                        <p class="text-[9px] font-bold text-accent uppercase tracking-widest">Admin</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white/40">
+                        <i class="fas fa-user"></i>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Notifications Container -->
+        <div class="fixed top-24 right-8 z-[100] flex flex-col gap-3 pointer-events-none w-80">
+            <template x-for="n in notifications" :key="n.id">
+                <div x-transition:enter="transition ease-out duration-300"
+                    x-transition:enter-start="opacity-0 transform translate-x-8"
+                    x-transition:enter-end="opacity-100 transform translate-x-0"
+                    x-transition:leave="transition ease-in duration-200"
+                    x-transition:leave-start="opacity-100 transform translate-x-0"
+                    x-transition:leave-end="opacity-0 transform translate-x-8"
+                    class="glass-card border-l-4 p-4 pointer-events-auto shadow-2xl m-0"
+                    :class="n.type === 'error' ? 'border-red-500' : 'border-accent'">
+                    <div class="flex gap-4 items-start">
+                        <div class="p-2 rounded-lg bg-white/5">
+                            <i class="fas"
+                                :class="n.type === 'error' ? 'fa-exclamation-triangle text-red-500' : 'fa-info-circle text-accent'"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-xs font-semibold text-white/90 leading-relaxed" x-text="n.message"></p>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <!-- Scrollable Content Container -->
+        <div id="main-scroll" class="flex-1 overflow-y-auto px-4 md:px-12 pb-32 md:pb-12 scroll-smooth">
+            
+            <!-- Tab: CHAT (DISCUSSION) -->
+            <div x-show="tab === 'chat'" x-cloak class="space-y-4 md:space-y-6">
+                <div class="glass-card rounded-3xl md:rounded-[2.5rem] p-4 md:p-8 flex flex-col h-[80vh] md:h-[70vh]">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-12 h-12 rounded-2xl bg-accent/20 flex items-center justify-center text-accent">
+                            <i class="fas fa-comments text-2xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-display font-bold text-white tracking-tight">Discuter avec Sam</h2>
+                            <p class="text-[10px] uppercase tracking-widest font-bold opacity-40 mt-1">Intelligence Artificielle Locale • <span class="text-accent" x-text="chatStats.tps + ' tok/s'"></span></p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2 mb-4 overflow-x-auto pb-2 custom-scrollbar">
+                        <template x-for="m in ['normal', 'etudiant', 'concis', 'codeur']">
+                            <button @click="changeChatMode(m)" 
+                                    class="px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all border"
+                                    :class="chatMode === m ? 'bg-accent text-white border-accent' : 'bg-white/5 text-white/40 border-white/10 hover:border-white/20'"
+                                    x-text="m">
+                            </button>
+                        </template>
+                    </div>
+
+                    <div class="flex-1 overflow-y-auto custom-scrollbar space-y-4 mb-6 p-4 bg-black/20 rounded-3xl" id="chat-messages">
+                        <template x-for="msg in chatHistory" :key="msg.id">
+                            <div class="flex" :class="msg.role === 'user' ? 'justify-end' : 'justify-start'">
+                                <div class="max-w-[80%] p-4 rounded-2xl text-sm leading-relaxed" 
+                                    :class="msg.role === 'user' ? 'bg-accent text-white rounded-tr-none' : 'bg-white/5 text-white/90 border border-white/5 rounded-tl-none'">
+                                    <p x-text="msg.text"></p>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row gap-3">
+                        <input type="text" x-model="chatInput" @keyup.enter="sendChatMessage()" placeholder="Posez-moi une question..."
+                            class="flex-1 bg-white/5 border border-white/10 rounded-2xl p-4 text-sm focus:outline-none focus:border-accent/50 transition-all">
+                        <button @click="sendChatMessage()" class="bg-accent hover:bg-accent-dark text-white px-8 py-4 md:py-0 rounded-2xl font-bold transition-all active:scale-95">
+                            ENVOYER
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- Tab: TABLEAU DE BORD -->
+            <div x-show="tab === 'dashboard'" x-cloak class="space-y-8 animate-in fade-in zoom-in-95 duration-500">
+                
+                <!-- Hero Section: Sentient Orb -->
+                <div class="glass-card p-12 flex flex-col items-center justify-center relative overflow-hidden">
+                    <div class="orb-container">
+                        <div class="orb" :style="(remoteListening || pcListening) ? { transform: 'scale(' + (1 + micLevel/300) + ')', filter: 'blur(' + (micLevel/20) + 'px)' } : {}"></div>
+                        <div x-show="remoteListening || pcListening" class="orb-pulse"></div>
+                        <div class="orb-inner shadow-2xl">
+                            <i class="fas" :class="(remoteListening || pcListening) ? 'fa-microphone-slash text-red-400' : 'fa-brain text-accent'"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-12 text-center">
+                        <p class="text-[10px] font-black uppercase tracking-[0.4em] text-accent mb-4 opacity-80" x-show="remoteListening || pcListening">SAM EST À L'ÉCOUTE</p>
+                        <h2 class="text-3xl font-display font-bold text-white tracking-tight" x-text="transcript || 'En attente de votre commande...'"></h2>
+                        
+                        <div class="mt-8 flex items-center justify-center gap-4">
+                            <button @click="handleMainMicClick()" 
+                                class="px-8 py-4 rounded-2xl font-bold transition-all shadow-xl active:scale-95 flex items-center gap-3"
+                                :class="(remoteListening || pcListening) ? 'bg-red-500 text-white' : 'bg-accent text-white shadow-accent/20'">
+                                <i class="fas" :class="(remoteListening || pcListening) ? 'fa-stop' : 'fa-microphone'"></i>
+                                <span x-text="(remoteListening || pcListening) ? 'ARRÊTER' : 'PARLER À SAM'"></span>
+                            </button>
+                            
+                            <div class="flex gap-2 p-2 glass-card rounded-2xl">
+                                <button @click="setMicSource('pc')" class="p-3 rounded-xl transition-all" :class="micSource === 'pc' ? 'bg-white/10 text-accent' : 'text-white/20 hover:text-white/40'">
+                                    <i class="fas fa-desktop"></i>
+                                </button>
+                                <button @click="setMicSource('web')" class="p-3 rounded-xl transition-all" :class="micSource === 'web' ? 'bg-white/10 text-accent' : 'text-white/20 hover:text-white/40'">
+                                    <i class="fas fa-mobile-screen"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div x-show="micSource === 'web' && sysInfo && sysInfo.has_tunnel" class="mt-4">
+                            <a :href="sysInfo.mobile_url" target="_blank" class="text-[10px] font-bold text-accent/60 hover:text-accent flex items-center justify-center gap-2">
+                                <i class="fas fa-link"></i> LIEN MICRO SÉCURISÉ ACTIF
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bento Grid Content -->
+                <div class="bento-grid">
+                    
+                    <!-- Widget: Trading Supervision (Large) -->
+                    <div class="bento-item-large glass-card p-8 flex flex-col">
+                        <div class="flex justify-between items-center mb-6">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-green-500/10 flex items-center justify-center text-green-500">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                                <h3 class="font-display font-bold text-lg">Supervision HFT</h3>
+                            </div>
+                            <div class="flex gap-2">
+                                <button @click="tradingStatus.crypto ? stopTrading('crypto') : startTrading('crypto')" 
+                                    class="px-4 py-2 rounded-xl text-[9px] font-bold uppercase transition-all"
+                                    :class="tradingStatus.crypto ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'">
+                                    Crypto
+                                </button>
+                                <button @click="tradingStatus.deriv ? stopTrading('deriv') : startTrading('deriv')" 
+                                    class="px-4 py-2 rounded-xl text-[9px] font-bold uppercase transition-all"
+                                    :class="tradingStatus.deriv ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'">
+                                    Forex
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="flex-1 bg-black/40 rounded-2xl p-6 font-mono text-xs overflow-y-auto custom-scrollbar space-y-2 border border-white/5">
+                            <template x-for="log in tradingLogs" :key="log.id">
+                                <div class="flex gap-3 animate-in slide-in-from-left-2">
+                                    <span class="text-white/20" x-text="log.time"></span>
+                                    <span :class="log.is_buy ? 'text-green-400' : log.is_sell ? 'text-red-400' : 'text-accent'" x-text="log.msg"></span>
+                                </div>
+                            </template>
+                            <div x-show="tradingLogs.length === 0" class="h-full flex flex-col items-center justify-center opacity-10 py-10">
+                                <i class="fas fa-terminal text-4xl mb-4"></i>
+                                <p class="text-sm font-bold tracking-widest uppercase">Initialisation du flux...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Widget: System Health -->
+                    <div class="bento-item glass-card p-6 flex flex-col items-center justify-center gap-6">
+                        <div class="gauge-container">
+                            <svg class="gauge-svg" width="100" height="100">
+                                <circle class="gauge-bg" cx="50" cy="50" r="40"></circle>
+                                <circle class="gauge-fill" cx="50" cy="50" r="40" :style="'stroke-dasharray: 251.2; stroke-dashoffset: ' + (251.2 * (1 - (sysStats.cpu || 0)/100))"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span class="text-xl font-display font-bold" x-text="(sysStats.cpu || 0) + '%'"></span>
+                                <span class="text-[8px] uppercase font-black opacity-30">CPU</span>
+                            </div>
+                        </div>
+                        <div class="gauge-container">
+                            <svg class="gauge-svg" width="100" height="100">
+                                <circle class="gauge-bg" cx="50" cy="50" r="40"></circle>
+                                <circle class="gauge-fill" cx="50" cy="50" r="40" style="stroke: #a855f7;" :style="'stroke-dasharray: 251.2; stroke-dashoffset: ' + (251.2 * (1 - (sysStats.ram || 0)/100))"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span class="text-xl font-display font-bold" x-text="(sysStats.ram || 0) + '%'"></span>
+                                <span class="text-[8px] uppercase font-black opacity-30">RAM</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Widget: System HUD -->
+                    <div class="bento-item glass-card p-6 flex flex-col justify-between">
+                        <h3 class="text-[10px] font-black uppercase tracking-widest text-white/30 mb-4">Contrôle HUD</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button @click="sendSystemAction('scroll_up')" class="p-3 bg-white/5 rounded-xl hover:bg-accent/20 transition-all border border-white/5"><i class="fas fa-chevron-up"></i></button>
+                            <button @click="sendSystemAction('scroll_down')" class="p-3 bg-white/5 rounded-xl hover:bg-accent/20 transition-all border border-white/5"><i class="fas fa-chevron-down"></i></button>
+                            <button @click="sendSystemAction('click')" class="p-3 bg-white/5 rounded-xl hover:bg-accent/20 transition-all border border-white/5"><i class="fas fa-mouse-pointer"></i></button>
+                            <button @click="sendSystemAction('unlock')" class="p-3 bg-accent/20 text-accent rounded-xl hover:bg-accent/30 transition-all border border-accent/20"><i class="fas fa-key"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Widget: Now Playing (Wide) -->
+                    <div class="bento-item-wide glass-card p-8 flex items-center justify-between overflow-hidden relative">
+                        <div class="absolute -right-10 -top-10 w-40 h-40 bg-green-500/10 rounded-full blur-3xl"></div>
+                        
+                        <div class="flex items-center gap-6 relative z-10">
+                            <template x-if="spotifyStatus && spotifyStatus.is_playing && spotifyStatus.item">
+                                <div class="flex items-center gap-6">
+                                    <div class="relative group">
+                                        <img :src="spotifyStatus.item.image || ''" class="w-24 h-24 rounded-2xl shadow-2xl object-cover ring-1 ring-white/10 group-hover:scale-105 transition-transform duration-500" alt="Album">
+                                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl flex items-center justify-center">
+                                            <i class="fab fa-spotify text-green-500 text-2xl"></i>
+                                        </div>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="text-[10px] font-black text-green-500 uppercase tracking-[0.2em] mb-1">EN LECTURE</p>
+                                        <h4 class="text-xl font-display font-bold text-white truncate max-w-[200px]" x-text="spotifyStatus.item.name"></h4>
+                                        <p class="text-sm text-white/50 truncate" x-text="spotifyStatus.item.artists"></p>
+                                    </div>
+                                </div>
+                            </template>
+                            <template x-if="!spotifyStatus || !spotifyStatus.is_playing">
+                                <div class="flex items-center gap-4 opacity-20">
+                                    <div class="w-20 h-20 bg-white/10 rounded-2xl flex items-center justify-center">
+                                        <i class="fas fa-music text-3xl"></i>
+                                    </div>
+                                    <p class="text-sm font-bold uppercase tracking-widest">Aucune lecture</p>
+                                </div>
+                            </template>
+                        </div>
+
+                        <div class="flex items-center gap-4 relative z-10">
+                            <button @click="sendMedia('prev')" class="w-10 h-10 flex items-center justify-center text-white/40 hover:text-white transition-colors"><i class="fas fa-backward-step"></i></button>
+                            <button @click="sendMedia('playpause')" class="w-16 h-16 rounded-full bg-white text-black flex items-center justify-center hover:scale-110 transition-all shadow-xl">
+                                <i class="fas text-xl" :class="spotifyStatus && spotifyStatus.is_playing ? 'fa-pause' : 'fa-play'"></i>
+                            </button>
+                            <button @click="sendMedia('next')" class="w-10 h-10 flex items-center justify-center text-white/40 hover:text-white transition-colors"><i class="fas fa-forward-step"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Widget: Environment -->
+                    <div class="bento-item glass-card p-6 flex flex-col justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-yellow-500/10 flex items-center justify-center text-yellow-500">
+                                <i class="fas fa-sun"></i>
+                            </div>
+                            <span class="text-[10px] font-black uppercase tracking-widest text-white/40">Météo</span>
+                        </div>
+                        <div class="mt-4">
+                            <h4 class="text-2xl font-display font-bold text-white" x-text="weather || '24°C'"></h4>
+                            <p class="text-[10px] text-white/40 uppercase font-bold mt-1">Ciel Dégagé</p>
+                        </div>
+                    </div>
+
+                    <!-- Widget: Storage -->
+                    <div class="bento-item glass-card p-6 flex flex-col justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center text-accent">
+                                <i class="fas fa-hdd"></i>
+                            </div>
+                            <span class="text-[10px] font-black uppercase tracking-widest text-white/40">Espace</span>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex justify-between items-end mb-2">
+                                <h4 class="text-xl font-display font-bold text-white">45%</h4>
+                                <span class="text-[9px] text-white/40">256GB / 512GB</span>
+                            </div>
+                            <div class="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                                <div class="h-full bg-accent" style="width: 45%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div> <!-- End of Bento Grid -->
+
+            </div> <!-- End of Dashboard Tab -->
+
+            <!-- Tab: NOTES -->
+            <div x-show="tab === 'notes'" x-cloak>
+                <div class="glass-card rounded-[2rem] p-8">
+                    <div class="flex justify-between items-center mb-8">
+                        <div>
+                            <h2 class="text-2xl font-display font-bold text-white tracking-tight">Notes & Mémos</h2>
+                            <p class="text-[10px] uppercase tracking-widest font-bold opacity-40 mt-1">Base de
+                                connaissances locale</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-accent/10 flex items-center justify-center text-accent">
+                            <i class="fas fa-sticky-note text-xl"></i>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3 mb-8">
+                        <input type="text" x-model="newNote" placeholder="Ajouter une pensée ou un rappel..."
+                            class="flex-1 bg-white/5 border border-white/10 rounded-2xl p-4 text-sm focus:outline-none focus:border-accent/50 transition-all placeholder:opacity-30"
+                            @keyup.enter="addNote()">
+                        <button @click="addNote()"
+                            class="bg-accent hover:bg-accent-dark text-white p-4 rounded-2xl transition-all shadow-lg shadow-accent/20 active:scale-95">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <template x-for="(note, index) in notes" :key="index">
+                            <div
+                                class="glass-card rounded-2xl p-5 border-l-4 border-accent group hover:bg-white/5 transition-all relative overflow-hidden">
+                                <div
+                                    class="absolute -right-4 -bottom-4 opacity-[0.03] group-hover:opacity-[0.07] transition-opacity">
+                                    <i class="fas fa-sticky-note text-6xl"></i>
+                                </div>
+                                <p class="text-sm text-white/90 leading-relaxed pr-4" x-text="note"></p>
+                            </div>
+                        </template>
+
+                        <div x-show="notes.length === 0" class="col-span-full py-20 text-center space-y-4 opacity-20">
+                            <i class="fas fa-feather-pointed text-5xl"></i>
+                            <p class="text-sm font-medium">Votre boîte à idées est vide</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: MACROS -->
+            <div x-show="tab === 'macros'" x-cloak>
+                <div class="glass-card rounded-[2rem] p-8">
+                    <div class="flex justify-between items-center mb-8">
+                        <div>
+                            <h2 class="text-2xl font-display font-bold text-white tracking-tight">Macros &
+                                Automatisation</h2>
+                            <p class="text-[10px] uppercase tracking-widest font-bold opacity-40 mt-1">Séquences de
+                                commandes vocales</p>
+                        </div>
+                        <button @click="showMacroEditor = true"
+                            class="bg-accent hover:bg-accent-dark text-white px-6 py-3 rounded-2xl font-bold text-xs tracking-widest shadow-lg shadow-accent/20 transition-all active:scale-95">
+                            NOUVELLE MACRO
+                        </button>
+                    </div>
+
+                    <!-- Macro Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <template x-for="(commands, name) in macros" :key="name">
+                            <div
+                                class="glass-card rounded-2xl p-5 flex flex-col justify-between group hover:border-accent/30">
+                                <div class="flex items-center gap-4 mb-4">
+                                    <div
+                                        class="w-12 h-12 rounded-xl bg-violet-500/10 flex items-center justify-center text-violet-400 group-hover:scale-110 transition-transform">
+                                        <i class="fas fa-bolt"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="font-bold text-sm text-white truncate" x-text="name"></p>
+                                        <p class="text-[10px] uppercase font-black opacity-30 tracking-tighter"
+                                            x-text="commands.length + ' commande(s) paramétrée(s)'"></p>
+                                    </div>
+                                </div>
+
+                                <div class="flex gap-2 justify-end pt-4 border-t border-white/5">
+                                    <button @click="runMacro(name)"
+                                        class="w-10 h-10 flex items-center justify-center text-green-400 bg-green-400/5 hover:bg-green-400/20 rounded-xl transition-all">
+                                        <i class="fas fa-play text-xs"></i>
+                                    </button>
+                                    <button @click="deleteMacro(name)"
+                                        class="w-10 h-10 flex items-center justify-center text-red-400 bg-red-400/5 hover:bg-red-400/20 rounded-xl transition-all">
+                                        <i class="fas fa-trash text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Visual Editor Modal -->
+                    <div x-show="showMacroEditor"
+                        class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md"
+                        x-transition x-cloak>
+                        <div
+                            class="glass-card max-w-lg w-full rounded-[2.5rem] p-10 shadow-2xl overflow-hidden relative">
+                            <div class="absolute -top-12 -left-12 w-48 h-48 bg-accent/10 rounded-full blur-3xl"></div>
+
+                            <h3 class="text-2xl font-display font-bold text-white mb-6 relative">Éditeur de Séquence
+                            </h3>
+
+                            <div class="space-y-6 relative">
+                                <div>
+                                    <label
+                                        class="text-[10px] font-bold uppercase tracking-widest opacity-40 mb-2 block">Déclencheur
+                                        vocal</label>
+                                    <input type="text" x-model="currentMacro.name" placeholder="Ex: 'Mode Cinéma'..."
+                                        class="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-sm focus:outline-none focus:border-accent/50 transition-all">
+                                </div>
+
+                                <div>
+                                    <label
+                                        class="text-[10px] font-bold uppercase tracking-widest opacity-40 mb-2 block">Actions
+                                        Shell (Exécutées en série)</label>
+                                    <div class="space-y-3 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
+                                        <template x-for="(cmd, idx) in currentMacro.commands" :key="idx">
+                                            <div class="flex gap-3 animate-in slide-in-from-right-4 duration-300">
+                                                <input type="text" x-model="currentMacro.commands[idx]"
+                                                    placeholder="Commande bash..."
+                                                    class="flex-1 bg-black/20 border border-white/5 rounded-xl p-3 text-xs font-mono focus:outline-none focus:border-accent/30">
+                                                <button @click="currentMacro.commands.splice(idx, 1)"
+                                                    class="text-red-400/60 hover:text-red-400 p-2 transition-colors">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            </div>
+                                        </template>
+                                    </div>
+                                    <button @click="currentMacro.commands.push('')"
+                                        class="mt-4 text-xs font-bold text-accent hover:underline flex items-center gap-2">
+                                        <i class="fas fa-plus-circle"></i> Ajouter une étape
+                                    </button>
+                                </div>
+
+                                <div class="flex gap-4 pt-6">
+                                    <button @click="saveMacro()"
+                                        class="flex-1 bg-accent hover:bg-accent-dark text-white py-4 rounded-2xl font-bold shadow-lg shadow-accent/20 transition-all active:scale-95">
+                                        ENREGISTRER
+                                    </button>
+                                    <button @click="showMacroEditor = false"
+                                        class="flex-1 bg-white/5 border border-white/10 text-white/60 hover:text-white py-4 rounded-2xl font-bold transition-all">
+                                        ANNULER
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: SÉCURITÉ -->
+            <div x-show="tab === 'security'" x-cloak>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+                    <!-- Quick Kill Switch -->
+                    <div class="lg:col-span-1">
+                        <div @click="sendCommand('verrouille la session')"
+                            class="glass-card rounded-[2.5rem] p-10 flex flex-col items-center justify-center gap-6 border-l-8 border-red-500 cursor-pointer group hover:bg-red-500/5 transition-all active:scale-95 h-full">
+                            <div
+                                class="w-24 h-24 rounded-full bg-red-500/10 flex items-center justify-center text-red-500 text-4xl group-hover:scale-110 transition-transform shadow-[0_0_30px_rgba(239,68,68,0.2)]">
+                                <i class="fas fa-lock"></i>
+                            </div>
+                            <div class="text-center">
+                                <h3 class="text-xl font-display font-bold text-white mb-2">Verrouillage Local</h3>
+                                <p class="text-[10px] uppercase font-bold tracking-widest opacity-30">Sécurisation
+                                    instantanée</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Webcam Surveillance -->
+                    <div class="lg:col-span-2">
+                        <div class="glass-card rounded-[2.5rem] p-8 h-full">
+                            <div class="flex justify-between items-center mb-6">
+                                <div>
+                                    <h3 class="text-lg font-bold text-white">Visualisation Temps Réel</h3>
+                                    <p class="text-[10px] uppercase tracking-widest opacity-40">Dernière capture webcam
+                                    </p>
+                                </div>
+                                <button @click="sendCommand('prends une photo')"
+                                    class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center hover:bg-accent hover:text-white transition-all shadow-xl active:scale-90">
+                                    <i class="fas fa-camera"></i>
+                                </button>
+                            </div>
+
+                            <div
+                                class="aspect-video bg-black/40 rounded-3xl overflow-hidden border border-white/10 relative group shadow-2xl">
+                                <img :src="'/api/security/snapshot?t=' + lastSnapshotTimestamp"
+                                    @error="if(!$el.dataset.failed){ $el.dataset.failed=true; $el.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NDAiIGhlaWdodD0iMzYwIiB2aWV3Qm94PSIwIDAgNjQwIDM2MCI+PHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSIzNjAiIGZpbGw9IiMxYTFjMmMiLz48dGV4dCB4PSI1MCUiIHk9IjUwJSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjI0IiBmaWxsPSIjZmZmZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+UGFzIGRlIGNhcHR1cmUgKFdlYmNhbSk8L3RleHQ+PC9zdmc+'}"
+                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                                <div
+                                    class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-6">
+                                    <p class="text-[10px] font-bold uppercase tracking-widest text-white/80">Flux
+                                        sécurisé local</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Tab: EXPLORATEUR -->
+            <div x-show="tab === 'files'" x-cloak>
+                <div class="glass-card rounded-[2rem] p-8">
+                    <div class="flex flex-col gap-6 mb-8">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h2 class="text-2xl font-display font-bold text-white tracking-tight">Explorateur de
+                                    Fichiers</h2>
+                                <p class="text-[10px] uppercase tracking-widest font-bold opacity-40 mt-1">Accès distant
+                                    au système de fichiers</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button @click="navigateUp()"
+                                    class="w-10 h-10 flex items-center justify-center bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-all">
+                                    <i class="fas fa-arrow-up text-sm"></i>
+                                </button>
+                                <button @click="fetchFiles()"
+                                    class="w-10 h-10 flex items-center justify-center bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-all">
+                                    <i class="fas fa-sync-alt text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-3">
+                            <div class="flex-1 relative">
+                                <i
+                                    class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 opacity-30 text-xs"></i>
+                                <input type="text" x-model="fileSearch" @keyup.enter="searchFiles()"
+                                    placeholder="Rechercher dans ce dossier..."
+                                    class="w-full bg-black/20 border border-white/10 rounded-2xl py-4 pl-12 pr-4 text-sm focus:outline-none focus:border-accent/40 transition-all">
+                            </div>
+                            <button @click="searchFiles()"
+                                class="bg-accent hover:bg-accent-dark text-white px-8 py-4 rounded-2xl font-bold text-xs transition-all active:scale-95 shadow-lg shadow-accent/20">
+                                TROUVER
+                            </button>
+                        </div>
+
+                        <div class="bg-black/30 px-4 py-2 rounded-xl flex items-center gap-3 border border-white/5">
+                            <i class="fas fa-folder-open text-accent opacity-50 text-xs"></i>
+                            <p class="text-[10px] font-mono opacity-60 truncate" x-text="currentPath || '/'"></p>
+                        </div>
+                    </div>
+
+                    <div
+                        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 max-h-[50vh] overflow-y-auto pr-2 custom-scrollbar">
+                        <template x-for="file in files" :key="file.path">
+                            <div @click="file.is_dir ? fetchFiles(file.path) : openFile(file.path)"
+                                class="glass-card p-4 rounded-2xl flex items-center gap-4 cursor-pointer group hover:border-accent/30 hover:bg-white/5 transition-all">
+                                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl transition-transform group-hover:scale-110"
+                                    :class="file.is_dir ? 'bg-yellow-500/10 text-yellow-500' : 'bg-blue-500/10 text-blue-400'">
+                                    <i :class="file.is_dir ? 'fas fa-folder' : 'fas fa-file-lines'"></i>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-xs font-bold text-white truncate group-hover:text-accent transition-colors"
+                                        x-text="file.name"></p>
+                                    <p class="text-[9px] uppercase opacity-30 font-black tracking-tighter"
+                                        x-text="file.is_dir ? 'Dossier' : 'Fichier'"></p>
+                                </div>
+                            </div>
+                        </template>
+
+                        <div x-show="files.length === 0" class="col-span-full py-20 text-center opacity-20 space-y-4">
+                            <i class="fas fa-folder-closed text-5xl"></i>
+                            <p class="text-sm">Ce dossier est vide</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: LIVE (Remote Desktop) -->
+            <div x-show="tab === 'remote'" x-transition x-cloak class="space-y-8">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-black italic tracking-tighter flex items-center gap-3">
+                            <i class="fas fa-desktop text-accent"></i> SUPERVISION LIVE
+                        </h2>
+                        <p class="text-[10px] uppercase tracking-widest font-bold opacity-40 mt-1">Supervision distant</p>
+                    </div>
+                    <button @click="toggleRemoteControl()" 
+                        class="w-full sm:w-auto px-6 py-3 rounded-2xl font-bold transition-all flex items-center justify-center gap-3 shadow-xl active:scale-95"
+                        :class="remoteActive ? 'bg-red-500 text-white shadow-red-500/20' : 'bg-accent text-white shadow-accent/20'">
+                        <i class="fas" :class="remoteActive ? 'fa-stop-circle' : 'fa-play-circle'"></i>
+                        <span x-text="remoteActive ? 'STOP' : 'DEMARRER'"></span>
+                    </button>
+                </div>
+
+                <div class="glass-card rounded-[2.5rem] p-2 relative overflow-hidden flex justify-center items-center bg-black/60 min-h-[250px] sm:min-h-[400px] border border-white/5 shadow-inner">
+                    <canvas id="remoteCanvas" 
+                        @mousedown="handleRemoteInteraction($event)" 
+                        class="max-w-full h-auto rounded-2xl shadow-2xl cursor-crosshair border border-white/10 active:scale-[99.5%] transition-transform">
+                    </canvas>
+                    
+                    <div x-show="!remoteActive" class="absolute inset-0 flex flex-col items-center justify-center text-center p-8 backdrop-blur-sm bg-black/20">
+                        <div class="w-24 h-24 rounded-full bg-accent/10 flex items-center justify-center mb-6 animate-pulse">
+                            <i class="fas fa-video-slash text-accent text-4xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Flux Inactif</h3>
+                        <p class="text-white/40 max-w-xs text-sm">Activez le flux pour voir et contrôler votre écran de travail à distance.</p>
+                    </div>
+                    
+                    <!-- Overlay corner logo -->
+                    <div x-show="remoteActive" class="absolute top-8 left-8 flex items-center gap-2 opacity-50 pointer-events-none">
+                        <i class="fas fa-brain text-accent text-xs"></i>
+                        <span class="text-[8px] font-black uppercase tracking-[0.3em] text-white">Sam OS Live Feed</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 pb-12">
+                    <!-- Typing Interface -->
+                    <div class="glass-card p-8 rounded-[2rem] border border-white/5 bg-gradient-to-br from-white/5 to-transparent">
+                        <h3 class="text-[10px] font-black opacity-30 uppercase mb-6 tracking-[0.2em] flex items-center gap-2">
+                            <i class="fas fa-keyboard"></i> Clavier Distant
+                        </h3>
+                        <div class="flex gap-3 bg-black/40 p-2 rounded-2xl border border-white/10 focus-within:border-accent/40 transition-all">
+                            <input type="text" x-model="remoteKeyboardTxt" @keyup.enter="sendRemoteKey()"
+                                class="flex-1 bg-transparent border-none px-4 py-3 text-white placeholder:text-white/20 focus:outline-none"
+                                placeholder="Tapez votre texte ici...">
+                            <button @click="sendRemoteKey()" class="w-12 h-12 bg-accent hover:bg-accent-dark text-white rounded-xl shadow-lg shadow-accent/20 transition-all active:scale-95">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                        <p class="text-[9px] opacity-20 mt-4 italic italic">Note : Appuyez sur Entrée pour envoyer le texte au curseur distant.</p>
+                    </div>
+
+                    <!-- Shortcut Commands -->
+                    <div class="glass-card p-8 rounded-[2rem] border border-white/5 bg-gradient-to-br from-white/5 to-transparent">
+                        <h3 class="text-[10px] font-black opacity-30 uppercase mb-6 tracking-[0.2em] flex items-center gap-2">
+                            <i class="fas fa-bolt"></i> Raccourcis Système
+                        </h3>
+                        <div class="flex flex-wrap gap-2">
+                            <button @click="socket.emit('remote_key_press', {key: 'esc'})" class="px-5 py-3 bg-black/40 border border-white/5 rounded-xl hover:bg-white/5 hover:border-accent/20 transition-all text-[10px] font-black uppercase tracking-widest text-white/70 hover:text-white">ESC</button>
+                            <button @click="socket.emit('remote_key_press', {key: 'enter'})" class="px-5 py-3 bg-black/40 border border-white/5 rounded-xl hover:bg-white/5 hover:border-accent/20 transition-all text-[10px] font-black uppercase tracking-widest text-white/70 hover:text-white">ENTER</button>
+                            <button @click="socket.emit('remote_key_press', {key: 'tab'})" class="px-5 py-3 bg-black/40 border border-white/5 rounded-xl hover:bg-white/5 hover:border-accent/20 transition-all text-[10px] font-black uppercase tracking-widest text-white/70 hover:text-white">TAB</button>
+                            <button @click="socket.emit('remote_key_press', {key: 'backspace'})" class="px-5 py-3 bg-red-500/10 border border-red-500/20 rounded-xl hover:bg-red-500/20 transition-all text-[10px] font-black uppercase tracking-widest text-red-400">
+                                <i class="fas fa-backspace"></i>
+                            </button>
+                            <div class="w-px h-10 bg-white/5 mx-2"></div>
+                            <button @click="sendCommand('copy')" class="px-5 py-3 bg-white/5 rounded-xl text-[10px] font-black opacity-50 hover:opacity-100">COPY</button>
+                            <button @click="sendCommand('paste')" class="px-5 py-3 bg-white/5 rounded-xl text-[10px] font-black opacity-50 hover:opacity-100">PASTE</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Tab: PARAMÈTRES -->
+            <div x-show="tab === 'settings'" x-cloak>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+                    <!-- Left Column: Config & Appearance -->
+                    <div class="space-y-8">
+
+                        <!-- Accent Color & Themes -->
+                        <div class="glass-card rounded-[2rem] p-8">
+                            <div class="flex items-center gap-4 mb-6">
+                                <div
+                                    class="w-10 h-10 rounded-xl bg-accent/20 flex items-center justify-center text-accent">
+                                    <i class="fas fa-palette"></i>
+                                </div>
+                                <h2 class="text-xl font-bold text-white">Thème & Accent</h2>
+                            </div>
+
+                            <div class="flex flex-wrap gap-3 mb-6">
+                                <template
+                                    x-for="color in ['#ec4899', '#8b5cf6', '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#6366f1']">
+                                    <button @click="accentColor = color; updateAccentColor()"
+                                        class="w-10 h-10 rounded-full border-2 transition-all hover:scale-110 active:scale-95 shadow-lg shadow-black/20"
+                                        :style="'background-color: ' + color"
+                                        :class="accentColor === color ? 'border-white scale-110 ring-4 ring-white/10' : 'border-transparent'">
+                                    </button>
+                                </template>
+                                <div
+                                    class="relative w-10 h-10 rounded-full overflow-hidden border-2 border-white/20 hover:border-white transition-all">
+                                    <input type="color" x-model="accentColor" @input="updateAccentColor()"
+                                        class="absolute inset-x-[-50%] inset-y-[-50%] w-[200%] h-[200%] cursor-pointer border-none p-0">
+                                </div>
+                            </div>
+
+                            <div class="space-y-4 pt-4 border-t border-white/5">
+                                <label class="text-[10px] font-bold uppercase tracking-widest opacity-40 block">Système
+                                    d'Exploitation Hôte</label>
+                                <div class="flex gap-2 p-1 bg-black/40 rounded-2xl border border-white/5">
+                                    <template x-for="os_name in ['linux', 'windows', 'macos']">
+                                        <button @click="setOS(os_name)"
+                                            :class="os === os_name ? 'bg-accent text-white shadow-lg' : 'text-white/40 hover:text-white'"
+                                            class="flex-1 py-3 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all"
+                                            x-text="os_name === 'macos' ? 'Mac' : (os_name === 'windows' ? 'Win' : 'Linux')"></button>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Voice Settings -->
+                        <div class="glass-card rounded-[2rem] p-8">
+                            <div class="flex items-center justify-between mb-8">
+                                <div class="flex items-center gap-4">
+                                    <div
+                                        class="w-10 h-10 rounded-xl bg-accent/20 flex items-center justify-center text-accent">
+                                        <i class="fas fa-comment-dots"></i>
+                                    </div>
+                                    <h2 class="text-xl font-bold text-white">Synthèse Vocale (TTS)</h2>
+                                </div>
+                                <!-- Mic Toggle -->
+                                <div class="flex flex-col items-end">
+                                    <span class="text-[8px] font-black uppercase tracking-widest opacity-30 mb-1">Écoute
+                                        Continue</span>
+                                    <button @click="continuousListening = !continuousListening"
+                                        class="w-12 h-6 rounded-full p-1 transition-colors relative"
+                                        :class="continuousListening ? 'bg-accent' : 'bg-white/10'">
+                                        <div class="w-4 h-4 bg-white rounded-full transition-transform"
+                                            :class="continuousListening ? 'translate-x-6' : 'translate-x-0'"></div>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="space-y-8">
+                                <div>
+                                    <div class="flex justify-between items-center mb-4">
+                                        <label class="text-[10px] font-bold uppercase tracking-widest opacity-40">Débit
+                                            de parole</label>
+                                        <span class="text-xs font-mono text-accent"
+                                            x-text="ttsSettings.rate + ' wpm'"></span>
+                                    </div>
+                                    <input type="range" min="100" max="250" x-model="ttsSettings.rate"
+                                        @change="updateTTS()"
+                                        class="w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer">
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between items-center mb-4">
+                                        <label
+                                            class="text-[10px] font-bold uppercase tracking-widest opacity-40">Amplitude
+                                            (Volume)</label>
+                                        <span class="text-xs font-mono text-accent"
+                                            x-text="Math.round(ttsSettings.volume*100) + '%'"></span>
+                                    </div>
+                                    <input type="range" min="0" max="1" step="0.1" x-model="ttsSettings.volume"
+                                        @change="updateTTS()"
+                                        class="w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer">
+                                </div>
+
+                                <div>
+                                    <label
+                                        class="text-[10px] font-bold uppercase tracking-widest opacity-40 mb-4 block">Voix
+                                        disponible sur le système</label>
+                                    <div class="relative">
+                                        <select x-model="ttsSettings.voice" @change="updateTTS()"
+                                            class="w-full bg-black/40 border border-white/10 rounded-2xl p-4 text-sm text-white appearance-none focus:outline-none focus:border-accent/40 shadow-inner">
+                                            <template x-for="v in ttsSettings.voices" :key="v[0]">
+                                                <option :value="v[0]" x-text="v[1]" class="bg-[#1a1c2c]"></option>
+                                            </template>
+                                        </select>
+                                        <i
+                                            class="fas fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 opacity-30 text-[10px] pointer-events-none"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Right Column: Security & Advanced -->
+                    <div class="space-y-8">
+
+                        <!-- Mobile Access -->
+                        <div class="glass-card rounded-[2rem] p-8">
+                            <div class="flex items-center gap-4 mb-6">
+                                <div
+                                    class="w-10 h-10 rounded-xl bg-accent/20 flex items-center justify-center text-accent">
+                                    <i class="fas fa-mobile-screen-button"></i>
+                                </div>
+                                <h2 class="text-xl font-bold text-white">Accès Mobile</h2>
+                            </div>
+
+                            <div
+                                class="flex flex-col items-center gap-6 bg-black/20 p-8 rounded-3xl border border-white/5 shadow-inner">
+                                <div
+                                    class="p-4 bg-white rounded-[1.5rem] shadow-2xl scale-110 border-4 border-accent/20 transition-transform hover:scale-125 duration-500">
+                                    <div id="qrcode"></div>
+                                </div>
+                                <div class="w-full space-y-4">
+                                    <div class="text-center">
+                                        <p class="text-[10px] uppercase font-black opacity-30 tracking-[0.2em] mb-2">
+                                            Endpoint Actuel</p>
+                                        <code
+                                            class="text-[11px] font-mono text-accent bg-accent/5 px-3 py-1 rounded-lg border border-accent/10 select-all"
+                                            x-text="sysInfo.mobile_url"></code>
+                                    </div>
+                                    <div class="pt-4 border-t border-white/5">
+                                        <label
+                                            class="text-[10px] font-bold uppercase tracking-widest opacity-40 mb-2 block">Forcer
+                                            URL Tunnel (localhost.run)</label>
+                                        <div class="flex gap-2">
+                                            <input type="text" x-model="manualTunnelUrl"
+                                                placeholder="https://xxxx.lhr.life"
+                                                class="flex-1 bg-black/40 border border-white/10 rounded-xl p-3 text-xs focus:outline-none focus:border-accent/40 shadow-inner">
+                                            <button @click="updateQRCode()"
+                                                class="bg-white/10 hover:bg-white/20 text-white px-4 rounded-xl font-bold text-[10px] transition-all">OK</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Inferred Command Settings -->
+                        <div class="glass-card rounded-[2rem] p-8">
+                            <div class="flex items-center gap-4 mb-6">
+                                <div
+                                    class="w-10 h-10 rounded-xl bg-yellow-400/20 flex items-center justify-center text-yellow-400">
+                                    <i class="fas fa-robot"></i>
+                                </div>
+                                <h2 class="text-xl font-bold text-white">Commandes Inférées</h2>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <label class="text-[10px] font-bold uppercase tracking-widest opacity-40">Exécuter
+                                        automatiquement</label>
+                                    <input type="checkbox" x-model="securitySettings.auto_execute_inferred_commands"
+                                        @change="updateSecuritySettings()" />
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <label class="text-[10px] font-bold uppercase tracking-widest opacity-40">Utiliser
+                                        IA pour commandes inconnues</label>
+                                    <input type="checkbox" x-model="securitySettings.use_ai_fallback"
+                                        @change="updateSecuritySettings()" />
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <label class="text-[10px] font-bold uppercase tracking-widest opacity-40">Modèle
+                                        IA</label>
+                                    <input type="text" x-model="securitySettings.ai_model"
+                                        @change="updateSecuritySettings()"
+                                        class="bg-black/40 border border-white/10 rounded-xl p-1 text-xs focus:outline-none focus:border-accent/40 shadow-inner" />
+                                </div>
+                                <div>
+                                    <p class="text-[10px] text-white/40 italic mb-2">Historique des commandes inférées
+                                    </p>
+                                    <div class="max-h-32 overflow-y-auto bg-black/20 p-3 rounded-lg">
+                                        <template x-if="inferredHistory.length === 0">
+                                            <p class="text-[11px] text-white/30 italic">Aucun enregistrement</p>
+                                        </template>
+                                        <template x-for="entry in inferredHistory" :key="entry.timestamp">
+                                            <div class="text-[11px] text-white/80 mb-1">
+                                                <span
+                                                    x-text="new Date(entry.timestamp*1000).toLocaleTimeString()"></span>
+                                                :
+                                                <span x-text="entry.command"></span>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- API Security & Profiling -->
+                        <div class="glass-card rounded-[2rem] p-8">
+                            <div class="flex items-center gap-4 mb-6">
+                                <div
+                                    class="w-10 h-10 rounded-xl bg-accent/20 flex items-center justify-center text-accent">
+                                    <i class="fas fa-shield-halved"></i>
+                                </div>
+                                <h2 class="text-xl font-bold text-white">API & Profils</h2>
+                            </div>
+
+                            <div class="space-y-6">
+                                <div>
+                                    <label
+                                        class="text-[10px] font-bold uppercase tracking-widest opacity-40 mb-3 block">Authentification
+                                        (Bearer Token)</label>
+                                    <div class="flex gap-2">
+                                        <input type="password" x-model="apiToken" placeholder="X-API-Token..."
+                                            class="flex-1 bg-black/40 border border-white/10 rounded-xl p-4 text-sm focus:outline-none focus:border-accent/40 shadow-inner">
+                                        <button @click="setToken()"
+                                            class="bg-accent hover:bg-accent-dark text-white px-6 rounded-xl font-bold text-[10px] transition-all active:scale-95">MAJ</button>
+                                    </div>
+                                </div>
+
+                                <div class="pt-6 border-t border-white/5">
+                                    <label
+                                        class="text-[10px] font-bold uppercase tracking-widest opacity-40 mb-4 block">Profils
+                                        d'Utilisation</label>
+                                    <div class="space-y-3">
+                                        <template x-for="(commands, name) in profiles" :key="name">
+                                            <div
+                                                class="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-white/5 group hover:border-accent/30 transition-all">
+                                                <div>
+                                                    <p class="text-sm font-bold text-white" x-text="name"></p>
+                                                    <p class="text-[10px] opacity-30"
+                                                        x-text="Object.keys(commands).length + ' commandes liées'"></p>
+                                                </div>
+                                                <button @click="deleteProfile(name)"
+                                                    class="text-[9px] font-black uppercase tracking-widest bg-red-500/10 text-red-400 px-3 py-1.5 rounded-lg hover:bg-red-500 hover:text-white transition-all">Supprimer</button>
+                                            </div>
+                                        </template>
+
+                                        <!-- Add Profile Form -->
+                                        <div
+                                            class="mt-4 p-5 bg-black/30 rounded-2xl border border-dashed border-white/10 opacity-70 hover:opacity-100 transition-opacity">
+                                            <input type="text" x-ref="newProfileName" placeholder="Nom du profil..."
+                                                class="w-full bg-transparent border-b border-white/10 pb-2 mb-4 text-sm focus:outline-none focus:border-accent transition-all" />
+                                            <textarea x-ref="newProfileCommands"
+                                                placeholder='JSON: {"bonjour":"dire salut"}'
+                                                class="w-full bg-white/5 rounded-xl p-3 text-xs h-20 font-mono focus:outline-none focus:border-accent/20"></textarea>
+                                            <button
+                                                @click="createProfile($refs.newProfileName.value, JSON.parse($refs.newProfileCommands.value || '{}'))"
+                                                class="w-full mt-4 bg-white/10 hover:bg-accent text-white py-3 rounded-xl font-bold text-xs transition-all">CRÉER
+                                                LE PROFIL</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+    </main>
+
+    <!-- Mobile Mic Help Modal -->
+    <div x-show="showMicHelp"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" x-cloak>
+        <div class="glass max-w-sm w-full rounded-3xl p-6 border border-white/10 shadow-2xl">
+            <h3 class="font-bold text-yellow-500 mb-4 flex items-center gap-2 text-lg">
+                <i class="fas fa-shield-virus"></i> Sécurité & Tunnel
+            </h3>
+
+            <div class="space-y-4 text-xs leading-relaxed opacity-90">
+                <div class="bg-red-500/10 border border-red-500/20 p-4 rounded-xl">
+                    <p class="font-bold text-red-400 mb-2">Attention "Site Bloqué" ?</p>
+                    <p>Le tunnel <code class="bg-white/10 px-1">localhost.run</code> est souvent marqué comme
+                        "Hameçonnage" car il est gratuit. <strong>C'est une fausse alerte.</strong></p>
+                    <div class="mt-3 space-y-1">
+                        <p>1. Cliquez sur <strong>Paramètres avancés</strong></p>
+                        <p>2. Cliquez sur <strong>Accéder au site (non sécurisé)</strong></p>
+                    </div>
+                </div>
+
+                <div class="bg-blue-500/10 border border-blue-500/20 p-4 rounded-xl">
+                    <p class="font-bold text-blue-400 mb-2">Pourquoi HTTPS ?</p>
+                    <p>Les navigateurs mobiles (Chrome/Safari) bloquent le microphone si la connexion n'est pas
+                        sécurisée (https).</p>
+                </div>
+
+                <div class="bg-black/30 p-4 rounded-xl border border-white/5">
+                    <p class="font-bold mb-2 text-accent">Alternative Chrome (Android) :</p>
+                    <ol class="list-decimal list-inside space-y-1 opacity-70">
+                        <li>Allez sur <code class="bg-accent/10 text-accent px-1">chrome://flags</code></li>
+                        <li>Cherchez <code
+                                class="bg-accent/10 text-accent px-1">#unsafely-treat-insecure-origin-as-secure</code>
+                        </li>
+                        <li>Ajoutez : <code class="text-white" x-text="sysInfo.mobile_url"></code></li>
+                    </ol>
+                </div>
+            </div>
+
+            <button @click="showMicHelp = false"
+                class="w-full mt-6 bg-accent hover:bg-accent-dark text-white py-3 rounded-2xl font-bold transition-all active:scale-95 shadow-lg shadow-accent/20">
+                J'AI COMPRIS
+            </button>
+        </div>
+    </div>
+
+    <!-- Fixed Footer Status -->
+    <footer class="fixed bottom-0 left-0 right-0 p-4 pointer-events-none">
+        <div class="container mx-auto max-w-4xl flex justify-end">
+            <div
+                class="glass-dark backdrop-blur-xl px-4 py-2 rounded-full border border-white/10 flex items-center gap-3 pointer-events-auto shadow-2xl">
+                <div class="w-2 h-2 rounded-full animate-pulse" :class="connected ? 'bg-green-500' : 'bg-red-500'">
+                </div>
+                <span class="text-[10px] font-bold uppercase tracking-widest opacity-80"
+                    x-text="connected ? 'Stream Live' : 'Offline'"></span>
+            </div>
+        </div>
+    </footer>
+
+    </div>
+
+    <!-- QR Code Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+    <script>
+        function assistantApp() {
+            return {
+                tab: 'dashboard',
+                toggleMobileMenu: false,
+                chatInput: '',
+                chatMode: 'normal',
+                chatStats: { tps: 0 },
+                chatHistory: [
+                    { id: 1, role: 'assistant', text: 'Bonjour Samson ! Je suis prêt à discuter avec vous. Posez-moi vos questions ou demandez-moi des exercices.' }
+                ],
+                connected: false,
+                remoteListening: false,
+                pcListening: false,
+                continuousListening: true,
+                manualTunnelUrl: '',
+                transcript: '',
+                logs: [],
+                os: 'linux',
+                notes: [],
+                macros: {},
+                weather: '',
+                news: [],
+                newNote: '',
+                tradingStatus: { crypto: false, deriv: false, all: false },
+                isSendingCommand: false,
+                showMacroEditor: false,
+                currentMacro: { name: '', commands: [''] },
+                sysInfo: {},
+                showMicHelp: false,
+                sysStats: {},
+                files: [],
+                currentPath: '',
+                fileSearch: '',
+                notifications: [],
+                ttsSettings: { rate: 150, volume: 0.9, voices: [], voice: '' },
+                accentColor: '#0ea5e9',
+                micSource: 'pc',
+                micLevel: 0,
+                apiToken: '',
+                spotifyUri: '',
+                spotifyStatus: null,
+                cloudClipboardTxt: '',
+                tradingLogs: [],
+                calendarEvents: [],
+                newCalTitle: '',
+                newCalDate: '',
+                newCalTime: '',
+                activeTimers: [],
+                newTimerMins: 5,
+                newTimerTask: '',
+                profiles: {},
+                lastSnapshotTimestamp: Date.now(),
+                socket: null,
+                recognition: null,
+                _manualStop: false,
+                _recognitionStarting: false,
+                _recognitionRetry: 0,
+                _hasRecognitionError: false,
+                securitySettings: { auto_execute_inferred_commands: true, use_ai_fallback: false, ai_model: 'google/flan-t5-small' },
+                inferredHistory: [],
+                remoteActive: false,
+                remoteFrame: null,
+                remoteKeyboardTxt: '',
+
+                async init() {
+                    this.socket = io();
+                    this.initSocketEvents();
+                    this.initRemoteEvents();
+                    this.setupSpeechRecognition();
+                    this.fetchSystemInfo();
+                    this.fetchNotes();
+                    this.fetchMacros();
+                    this.fetchProfiles();
+                    this.fetchToken();
+                    this.fetchSpotifyStatus();
+                    this.fetchClipboard();
+                    this.fetchCalendarEvents();
+                    this.fetchTimers();
+                    this.fetchTTSSettings();
+                    this.fetchSecuritySettings();
+                    this.fetchInferredHistory();
+                    this.fetchSecuritySettings();
+                    this.fetchInferredHistory();
+
+                    this.$watch('accentColor', val => {
+                        document.documentElement.style.setProperty('--theme-accent', val);
+                    });
+
+                    // Real-time Timer Polling (1s)
+                    setInterval(() => {
+                        this.fetchTimers();
+                    }, 1000);
+
+                    // Periodic updates (5s)
+                    setInterval(() => this.checkVoiceStatus(), 5000);
+                    setInterval(() => {
+                        this.fetchSpotifyStatus();
+                        this.fetchClipboard();
+                        this.fetchCalendarEvents();
+                        this.fetchTradingStatus();
+                    }, 5000);
+
+                    // Start Aura Animation
+                    this.startAuraAnimation();
+                },
+
+                startAuraAnimation() {
+                    const canvas = document.getElementById('voice-aura');
+                    if (!canvas) return;
+                    const ctx = canvas.getContext('2d');
+                    let rotation = 0;
+
+                    const draw = () => {
+                        if (this.remoteListening || this.pcListening) {
+                            ctx.clearRect(0, 0, canvas.width, canvas.height);
+                            const level = this.micLevel || 0;
+                            const hue = this.accentColor.includes('#0ea5e9') ? 200 : 330; // Adaptive color
+                            
+                            rotation += 0.02;
+                            ctx.save();
+                            ctx.translate(canvas.width / 2, canvas.height / 2);
+                            ctx.rotate(rotation);
+                            
+                            for (let i = 0; i < 8; i++) {
+                                ctx.beginPath();
+                                ctx.rotate(Math.PI / 4);
+                                const length = 40 + (level / 2) * Math.random();
+                                ctx.moveTo(35, 0);
+                                ctx.lineTo(35 + length, 0);
+                                ctx.strokeStyle = `hsla(${hue}, 80%, 60%, ${0.2 + level/500})`;
+                                ctx.lineWidth = 4;
+                                ctx.lineCap = 'round';
+                                ctx.stroke();
+                            }
+                            ctx.restore();
+                        } else {
+                            ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        }
+                        requestAnimationFrame(draw);
+                    };
+                    draw();
+                },
+
+                initSocketEvents() {
+                    this.socket.on('connect', () => {
+                        this.connected = true;
+                        this.addLog('Link established with core unit');
+                        this.checkVoiceStatus();
+                    });
+
+                    this.socket.on('disconnect', () => {
+                        this.connected = false;
+                        this.addLog('Link lost');
+                    });
+
+                    this.socket.on('log', (data) => this.addLog(data.data));
+                    this.socket.on('weather_update', (data) => this.weather = data.data);
+                    this.socket.on('news_update', (data) => this.news = data.entries);
+                    this.socket.on('notes_update', (data) => this.notes = data.notes);
+                    this.socket.on('sys_stats', (data) => this.sysStats = data);
+                    this.socket.on('notification', (data) => {
+                        this.addNotification(data.message, data.type);
+                        if (data.message && data.message.startsWith('Inférence')) {
+                            this.fetchInferredHistory();
+                        }
+                    });
+                    this.socket.on('trading_log', (data) => this.addTradingLog(data.data));
+                    this.socket.on('tunnel_update', (data) => {
+                        this.sysInfo.mobile_url = data.url;
+                        this.addNotification('Tunnel mis à jour : ' + data.url, 'success');
+                        this.updateQRCode();
+                    });
+                    this.socket.on('reminder_alert', (data) => this.addNotification('⏰ RAPPEL : ' + data.task, 'info'));
+                    this.socket.on('mic_source', (data) => { this.micSource = data.source; });
+                    this.socket.on('snapshot_captured', (data) => {
+                        this.lastSnapshotTimestamp = data.timestamp || Date.now();
+                        this.addNotification('Nouvelle capture webcam reçue', 'success');
+                    });
+                    this.socket.on('transcript', (data) => {
+                        this.transcript = data.text;
+                    });
+                    this.socket.on('mic_level', (data) => {
+                        this.micLevel = data.level;
+                    });
+                    this.socket.on('assistant_state', (data) => {
+                        this.pcListening = data.running;
+                    });
+                },
+
+                initRemoteEvents() {
+                    this.socket.on('remote_frame', (data) => {
+                        this.remoteFrame = 'data:image/jpeg;base64,' + data.image;
+                        const canvas = document.getElementById('remoteCanvas');
+                        if (canvas && this.remoteFrame) {
+                            const ctx = canvas.getContext('2d');
+                            const img = new Image();
+                            img.onload = () => {
+                                canvas.width = img.width;
+                                canvas.height = img.height;
+                                ctx.drawImage(img, 0, 0);
+                            };
+                            img.src = this.remoteFrame;
+                        }
+                    });
+
+                    this.socket.on('remote_error', (data) => {
+                        this.addNotification(data.message, 'error');
+                    });
+                },
+
+                toggleRemoteControl() {
+                    this.remoteActive = !this.remoteActive;
+                    if (this.remoteActive) {
+                        this.socket.emit('remote_control_start', {});
+                        this.addNotification('Flux LIVE démarré', 'info');
+                    } else {
+                        this.socket.emit('remote_control_stop', {});
+                        this.remoteFrame = null;
+                    }
+                },
+
+                handleRemoteInteraction(ex) {
+                    if (!this.remoteActive) return;
+                    const canvas = document.getElementById('remoteCanvas');
+                    if (!canvas) return;
+                    
+                    const rect = canvas.getBoundingClientRect();
+                    const x_p = (ex.clientX - rect.left) / rect.width;
+                    const y_p = (ex.clientY - rect.top) / rect.height;
+                    
+                    this.socket.emit('remote_mouse_click', {
+                        x_percent: x_p,
+                        y_percent: y_p,
+                        button: 'left'
+                    });
+                },
+
+                sendRemoteKey() {
+                    if (!this.remoteKeyboardTxt) return;
+                    this.socket.emit('remote_key_press', { key: this.remoteKeyboardTxt });
+                    this.remoteKeyboardTxt = '';
+                },
+
+                async fetchSystemInfo() {
+                    const res = await fetch('/api/status');
+                    this.sysInfo = await res.json();
+                    this.os = this.sysInfo.os;
+
+                    // Generate QR Code if library is loaded
+                    this.$nextTick(() => {
+                        const qrContainer = document.getElementById("qrcode");
+                        if (qrContainer && window.QRCode) {
+                            qrContainer.innerHTML = "";
+                            new QRCode(qrContainer, {
+                                text: this.sysInfo.mobile_url,
+                                width: 128,
+                                height: 128,
+                                colorDark: "#000000",
+                                colorLight: "#ffffff",
+                                correctLevel: QRCode.CorrectLevel.H
+                            });
+                        }
+                    });
+                },
+
+                async fetchNotes() {
+                    const res = await fetch('/api/notes');
+                    this.notes = await res.json();
+                },
+
+                async fetchMacros() {
+                    const headers = {};
+                    if (this.apiToken) headers['X-API-Token'] = this.apiToken;
+                    const res = await fetch('/api/macros', { headers });
+                    this.macros = await res.json();
+                },
+
+                async fetchProfiles() {
+                    const headers = {};
+                    if (this.apiToken) headers['X-API-Token'] = this.apiToken;
+                    const res = await fetch('/api/profiles', { headers });
+                    if (res.status === 200) {
+                        this.profiles = await res.json();
+                    } else {
+                        this.profiles = {};
+                    }
+                },
+
+                async createProfile(name, commands) {
+                    const headers = { 'Content-Type': 'application/json' };
+                    if (this.apiToken) headers['X-API-Token'] = this.apiToken;
+                    await fetch('/api/profiles', {
+                        method: 'POST',
+                        headers,
+                        body: JSON.stringify({ name, commands })
+                    });
+                    this.fetchProfiles();
+                },
+
+                async deleteProfile(name) {
+                    const headers = {};
+                    if (this.apiToken) headers['X-API-Token'] = this.apiToken;
+                    await fetch(`/api/profiles/${encodeURIComponent(name)}`, { method: 'DELETE', headers });
+                    this.fetchProfiles();
+                },
+
+                async fetchToken() {
+                    try {
+                        const token = localStorage.getItem('assistant_api_token');
+                        if (token) this.apiToken = token;
+                    } catch (e) { }
+                },
+
+                async setToken() {
+                    try {
+                        if (this.apiToken) {
+                            localStorage.setItem('assistant_api_token', this.apiToken);
+                            this.addLog('Token enregistré localement');
+                        } else {
+                            localStorage.removeItem('assistant_api_token');
+                            this.addLog('Token supprimé localement');
+                        }
+                    } catch (e) {
+                        this.addLog('Erreur stockage token');
+                    }
+                },
+
+                async fetchClipboard() {
+                    try {
+                        const res = await fetch('/api/clipboard');
+                        const data = await res.json();
+                        if (data.text !== undefined) {
+                            this.cloudClipboardTxt = data.text;
+                        }
+                    } catch (e) { }
+                },
+
+                async sendClipboard() {
+                    try {
+                        await fetch('/api/clipboard', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ text: this.cloudClipboardTxt })
+                        });
+                        this.addNotification('Texte envoyé au PC !', 'info');
+                    } catch (e) {
+                        this.addNotification('Erreur envoi presse-papiers.', 'error');
+                    }
+                },
+
+                async fetchSpotifyStatus() {
+                    try {
+                        const res = await fetch('/api/spotify/status');
+                        const data = await res.json();
+                        if (data.configured && data.playback) {
+                            this.spotifyStatus = data.playback;
+                        } else {
+                            this.spotifyStatus = null;
+                        }
+                    } catch (e) {
+                        this.spotifyStatus = null;
+                    }
+                },
+
+                async connectSpotify() {
+                    const res = await fetch('/api/spotify/auth');
+                    const data = await res.json();
+                    if (data.auth_url) {
+                        window.open(data.auth_url, '_blank');
+                    } else {
+                        alert(data.error || 'Spotify OAuth not configured');
+                    }
+                },
+
+                async fetchCalendarEvents() {
+                    try {
+                        const res = await fetch('/api/calendar');
+                        this.calendarEvents = await res.json();
+                    } catch (e) {
+                        this.calendarEvents = [];
+                    }
+                },
+
+                async addCalendarEvent() {
+                    if (!this.newCalTitle || !this.newCalDate) return;
+                    try {
+                        const headers = { 'Content-Type': 'application/json' };
+                        if (this.apiToken) headers['X-API-Token'] = this.apiToken;
+                        await fetch('/api/calendar', {
+                            method: 'POST',
+                            headers,
+                            body: JSON.stringify({
+                                title: this.newCalTitle,
+                                date: this.newCalDate,
+                                time: this.newCalTime
+                            })
+                        });
+                        this.newCalTitle = '';
+                        this.newCalTime = '';
+                        this.fetchCalendarEvents();
+                    } catch (e) { }
+                },
+
+                // --- Supervision & Logic Core ---
+                addTradingLog(msg) {
+                    const now = new Date();
+                    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    
+                    const is_buy = msg.includes('BUY') || msg.includes('Achat');
+                    const is_sell = msg.includes('SELL') || msg.includes('Vente');
+                    
+                    this.tradingLogs.unshift({
+                        id: Date.now() + Math.random(),
+                        time: timeStr,
+                        msg: msg,
+                        is_buy: is_buy,
+                        is_sell: is_sell
+                    });
+                    
+                    if (this.tradingLogs.length > 50) this.tradingLogs.pop();
+                    if (is_buy || is_sell) this.addNotification(msg, 'info');
+                },
+
+                sendSystemAction(action) {
+                    const headers = { 'Content-Type': 'application/json' };
+                    if (this.apiToken) headers['X-API-Token'] = this.apiToken;
+                    fetch('/api/system/control', {
+                        method: 'POST',
+                        headers,
+                        body: JSON.stringify({ action: action })
+                    })
+                    .then(r => r.json())
+                    .catch(e => this.addNotification('Erreur contrôle système', 'error'));
+                },
+
+                async deleteCalendarEvent(id) {
+                    try {
+                        await fetch('/api/calendar/' + id, { method: 'DELETE' });
+                        this.fetchCalendarEvents();
+                    } catch (e) { }
+                },
+
+                // --- Timers Logic ---
+                async fetchTimers() {
+                    try {
+                        const res = await fetch('/api/timers');
+                        this.activeTimers = await res.json();
+                    } catch (e) {
+                        this.activeTimers = [];
+                    }
+                },
+
+                async addTimer() {
+                    if (!this.newTimerMins || this.newTimerMins < 1) return;
+                    try {
+                        await fetch('/api/timers', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                task: this.newTimerTask || 'Minuteur',
+                                seconds: parseInt(this.newTimerMins) * 60
+                            })
+                        });
+                        this.newTimerTask = '';
+                        this.newTimerMins = 5;
+                        this.fetchTimers();
+                    } catch (e) { }
+                },
+
+                // --- Trading API ---
+                async fetchTradingStatus() {
+                    try {
+                        const res = await fetch('/api/trading/status');
+                        this.tradingStatus = await res.json();
+                    } catch(e) {}
+                },
+                
+                async startTrading(mode) {
+                    try {
+                        await fetch('/api/trading/start', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ mode: mode })
+                        });
+                        this.addNotification('Ordre de démarrage OMEGA (' + mode + ') envoyé.', 'info');
+                        this.fetchTradingStatus();
+                    } catch(e) {}
+                },
+                
+                async stopTrading(mode) {
+                    try {
+                        await fetch('/api/trading/stop', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ mode: mode })
+                        });
+                        this.addNotification('Ordre d\'arrêt OMEGA (' + mode + ') envoyé.', 'info');
+                        this.fetchTradingStatus();
+                    } catch(e) {}
+                },
+
+                async deleteTimer(id) {
+                    try {
+                        await fetch('/api/timers/' + id, { method: 'DELETE' });
+                        this.fetchTimers();
+                    } catch (e) { }
+                },
+
+                formatTime(totalSeconds) {
+                    if (totalSeconds < 0) return "00:00";
+                    const m = Math.floor(totalSeconds / 60);
+                    const s = Math.floor(totalSeconds % 60);
+                    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+                },
+
+                checkVoiceStatus() {
+                    fetch('/api/status')
+                        .then(res => res.json())
+                        .then(data => {
+                            this.sysInfo = data;
+                            this.pcListening = data.status === 'online'; // Assuming online means assistant is ready
+                            if (data.mic_source) this.micSource = data.mic_source;
+                        });
+                },
+
+                async setMicSource(source) {
+                    const res = await fetch('/api/mic/source', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ source })
+                    });
+                    const data = await res.json();
+                    this.micSource = data.source;
+
+                    if (source === 'web') {
+                        // Web speech mode: browser mic captures and sends transcript
+                        this.addLog('💻 Micro portable activé — reconnaissance navigateur');
+                        // If remote listening is not already on, auto-start it
+                        if (!this.remoteListening) this.toggleRemoteMic();
+                    } else {
+                        // PC mode: stop browser recognition if active
+                        if (this.remoteListening) this.toggleRemoteMic();
+                        this.addLog('🖥️ Micro PC activé — reconnaissance locale');
+                    }
+                },
+
+                addLog(msg) {
+                    this.logs.unshift(msg);
+                    if (this.logs.length > 30) this.logs.pop();
+                    // Auto-scroll logic if needed
+                },
+
+                sendCommand(cmd) {
+                    this.isSendingCommand = true;
+                    this.addLog('Requesting: ' + cmd);
+                    const headers = { 'Content-Type': 'application/json' };
+                    if (this.apiToken) headers['X-API-Token'] = this.apiToken;
+                    fetch('/api/command', {
+                        method: 'POST',
+                        headers,
+                        body: JSON.stringify({ command: cmd })
+                    })
+                        .then(async (res) => {
+                            this.isSendingCommand = false;
+                            let data = {};
+                            try { data = await res.json(); } catch (e) { }
+                            if (!res.ok) {
+                                console.error('Server responded', res.status, data);
+                                if (res.status === 503) {
+                                    this.addNotification('🔒 Erreur 503: Le tunnel est peut-être déconnecté. Veuillez vérifier votre connexion SSH.', 'error');
+                                } else {
+                                    this.addNotification('Erreur serveur: ' + (data.error || res.status), 'error');
+                                }
+                            }
+                        })
+                        .catch((e) => {
+                            this.isSendingCommand = false;
+                            console.error('sendCommand error', e);
+                            this.addNotification('Erreur réseau lors de l\'envoi de la commande: ' + (e.message || e), 'error');
+                        });
+                },
+
+                sendMedia(action) {
+                    const headers = { 'Content-Type': 'application/json' };
+                    if (this.apiToken) headers['X-API-Token'] = this.apiToken;
+                    fetch('/api/system/media', {
+                        method: 'POST',
+                        headers,
+                        body: JSON.stringify({ action: action })
+                    });
+                },
+
+                setVolume(val) {
+                    const headers = { 'Content-Type': 'application/json' };
+                    if (this.apiToken) headers['X-API-Token'] = this.apiToken;
+                    fetch('/api/system/volume', {
+                        method: 'POST',
+                        headers,
+                        body: JSON.stringify({ volume: val })
+                    });
+                },
+
+                async sendChatMessage() {
+                    if (!this.chatInput.trim()) return;
+                    const msg = this.chatInput;
+                    this.chatInput = '';
+                    const id = Date.now();
+                    this.chatHistory.push({ id, role: 'user', text: msg });
+                    
+                    // Auto-scroll
+                    this.$nextTick(() => {
+                        const el = document.getElementById('chat-messages');
+                        if (el) el.scrollTop = el.scrollHeight;
+                    });
+
+                    try {
+                        const res = await fetch('/api/chat', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ message: msg })
+                        });
+                        const data = await res.json();
+                        this.chatHistory.push({ id: Date.now() + 1, role: 'assistant', text: data.response });
+                        if (data.stats) this.chatStats = data.stats;
+                        
+                        // Auto-scroll after reply
+                        this.$nextTick(() => {
+                            const el = document.getElementById('chat-messages');
+                            if (el) el.scrollTop = el.scrollHeight;
+                        });
+                    } catch (e) {
+                        this.addNotification('Erreur de connexion au serveur chat', 'error');
+                    }
+                },
+
+                async changeChatMode(mode) {
+                    try {
+                        const res = await fetch('/api/chat/mode', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ mode })
+                        });
+                        const data = await res.json();
+                        if (data.status === 'ok') {
+                            this.chatMode = mode;
+                            this.addNotification('Mode Sam changé : ' + mode.toUpperCase(), 'success');
+                        }
+                    } catch (e) {
+                        this.addNotification('Erreur changement de mode', 'error');
+                    }
+                },
+
+                async addNote() {
+                    if (!this.newNote) return;
+                    await fetch('/api/notes', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text: this.newNote })
+                    });
+                    this.newNote = '';
+                    this.fetchNotes();
+                },
+
+                async saveMacro() {
+                    if (!this.currentMacro.name) return;
+                    const headers = { 'Content-Type': 'application/json' };
+                    if (this.apiToken) headers['X-API-Token'] = this.apiToken;
+                    await fetch('/api/macros', {
+                        method: 'POST',
+                        headers,
+                        body: JSON.stringify(this.currentMacro)
+                    });
+                    this.showMacroEditor = false;
+                    this.currentMacro = { name: '', commands: [''] };
+                    this.fetchMacros();
+                },
+
+                async deleteMacro(name) {
+                    const headers = {};
+                    if (this.apiToken) headers['X-API-Token'] = this.apiToken;
+                    await fetch(`/api/macros/${name}`, { method: 'DELETE', headers });
+                    this.fetchMacros();
+                },
+
+                runMacro(name) {
+                    this.sendCommand(`exécute ${name}`);
+                    this.tab = 'dashboard';
+                },
+
+                switchTab(name) {
+                    this.tab = name;
+                    // Scroll back to top so new tab content appears from the top
+                    const el = document.getElementById('main-scroll');
+                    if (el) el.scrollTop = 0;
+                },
+
+                handleMainMicClick() {
+                    if (this.micSource === 'web') {
+                        this.toggleRemoteMic();
+                    } else if (this.micSource === 'pc') {
+                        if (!this.pcListening) {
+                            this.startAssistant();
+                        } else {
+                            this.stopAssistant();
+                        }
+                    }
+                },
+
+                setupSpeechRecognition() {
+                    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    if (SpeechRecognition) {
+                        this.recognition = new SpeechRecognition();
+                        this.recognition.continuous = true;
+                        this.recognition.interimResults = false;
+                        this.recognition.lang = 'fr-FR';
+                        this.recognition.onstart = () => {
+                            this.remoteListening = true;
+                            this._recognitionStarting = false;
+                            this._recognitionRetry = 0;
+                            this._hasRecognitionError = false; // Reset error flag
+                            this.transcript = 'Écoute active...';
+                        };
+                        this.recognition.onend = () => {
+                            this.remoteListening = false;
+                            console.log('Web Speech API ended. Error:', this._hasRecognitionError, 'Continuous:', this.continuousListening);
+
+                            // Only restart if no error occurred, continuous mode is on, and NOT a manual stop
+                            if (this.continuousListening && !this._hasRecognitionError && !this._manualStop && this.micSource === 'web') {
+                                console.log('🔄 Auto-restarting web mic (clean end)...');
+
+                                // Reduce delay to 150ms for better continuity, but ensure we aren't mid-command
+                                const delay = this.isSendingCommand ? 1000 : 150;
+
+                                setTimeout(() => {
+                                    if (this.micSource === 'web' && !this.remoteListening && !this._manualStop) {
+                                        this.toggleRemoteMic();
+                                    }
+                                }, delay);
+                            }
+                            this._manualStop = false; // Reset for next time
+                        };
+                        this.recognition.onerror = (event) => {
+                            console.error('SpeechRecognition error', event);
+                            if (event.error === 'no-speech') return;
+
+                            this._hasRecognitionError = true; // Mark error to prevent auto-restart loop
+                            let msg = 'Erreur micro: ' + (event.error || 'unknown');
+
+                            if (event.error === 'network') {
+                                msg = '🔒 Erreur réseau — La détection vocale Web nécessite HTTPS et une connexion stable.';
+                                this.continuousListening = false; // Stop the loop on network error as well
+                            } else if (event.error === 'not-allowed') {
+                                msg = '🎤 Permission microphone refusée.';
+                                this.continuousListening = false; // Stop trying if permission denied
+                            }
+
+                            try { this.addNotification(msg, 'error'); } catch (e) { }
+                        };
+                        this.recognition.onnomatch = (event) => {
+                            console.log('SpeechRecognition no match', event);
+                        };
+                        this.recognition.onresult = (event) => {
+                            let interimTranscript = '';
+                            let finalTranscript = '';
+                            for (let i = event.resultIndex; i < event.results.length; ++i) {
+                                if (event.results[i].isFinal) {
+                                    finalTranscript += event.results[i][0].transcript;
+                                } else {
+                                    interimTranscript += event.results[i][0].transcript;
+                                }
+                            }
+                            if (finalTranscript) {
+                                this.transcript = finalTranscript;
+                                this.sendCommand(finalTranscript);
+                            }
+                        };
+                    } else {
+                        this.addNotification('Votre navigateur ne supporte pas la reconnaissance vocale Web.', 'error');
+                    }
+                },
+
+                async setOS(osName) {
+                    try {
+                        const res = await fetch('/api/system/os', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ os: osName })
+                        });
+                        const data = await res.json();
+                        if (!data.error) {
+                            this.os = data.os;
+                            this.addLog('OS sélectionné : ' + this.os);
+                        } else {
+                            this.addLog('Erreur sélection OS: ' + data.error);
+                        }
+                    } catch (e) {
+                        this.addLog('Erreur réseau lors du changement d\'OS');
+                    }
+                },
+
+                async openSpotifyURI() {
+                    if (!this.spotifyUri) {
+                        this.addNotification('Entrez une URI Spotify valide', 'error');
+                        return;
+                    }
+                    const headers = { 'Content-Type': 'application/json' };
+                    if (this.apiToken) headers['X-API-Token'] = this.apiToken;
+                    try {
+                        const res = await fetch('/api/spotify/open', {
+                            method: 'POST',
+                            headers,
+                            body: JSON.stringify({ uri: this.spotifyUri })
+                        });
+                        const data = await res.json();
+                        if (res.status === 200 && data.status === 'opened') {
+                            this.addNotification('URI Spotify ouverte', 'info');
+                        } else if (data.error) {
+                            this.addNotification('Erreur: ' + data.error, 'error');
+                        } else {
+                            this.addNotification('Action terminée', 'info');
+                        }
+                    } catch (e) {
+                        this.addNotification('Erreur réseau lors de l\'ouverture', 'error');
+                    }
+                },
+
+                async connectSpotify() {
+                    try {
+                        const res = await fetch('/api/spotify/auth');
+                        const data = await res.json();
+                        if (data.auth_url) {
+                            // open in new tab
+                            window.open(data.auth_url, '_blank');
+                            this.addNotification('Ouverture de la page d\'autorisation Spotify', 'info');
+                        } else if (data.error) {
+                            this.addNotification('Erreur: ' + data.error, 'error');
+                        } else {
+                            this.addNotification('Aucune URL retournée', 'error');
+                        }
+                    } catch (e) {
+                        this.addNotification('Erreur réseau lors de l\'autorisation', 'error');
+                    }
+                },
+
+                async startAssistant() {
+                    try {
+                        const headers = {};
+                        if (this.apiToken) headers['X-API-Token'] = this.apiToken;
+                        await fetch('/api/voice/start', { method: 'POST', headers });
+                        this.pcListening = true;
+                        this.addLog('Assistant démarré');
+                    } catch (e) { this.addLog('Erreur démarrage assistant'); }
+                },
+
+                async stopAssistant() {
+                    try {
+                        const headers = {};
+                        if (this.apiToken) headers['X-API-Token'] = this.apiToken;
+                        await fetch('/api/voice/stop', { method: 'POST', headers });
+                        this.pcListening = false;
+                        this.micLevel = 0;
+                        this.addLog('Assistant arrêté');
+                    } catch (e) { this.addLog('Erreur arrêt assistant'); }
+                },
+
+                toggleRemoteMic() {
+                    if (!this.recognition) return;
+                    if (this.remoteListening) {
+                        this._manualStop = true; // Mark as manual stop
+                        try {
+                            this.recognition.stop();
+                        } catch (e) {
+                            console.warn('Recognition stop error', e);
+                        }
+                        this.remoteListening = false;
+                        // Also stop the PC assistant to be sure everything is off
+                        this.stopAssistant();
+                    } else {
+                        this._manualStop = false; // Starting, so not a stop
+                        if (this._recognitionStarting) {
+                            console.warn('Recognition start already in progress');
+                            return;
+                        }
+                        try {
+                            // indicate start in progress to avoid concurrent starts
+                            this._recognitionStarting = true;
+                            this.recognition.start();
+                        } catch (e) {
+                            this._recognitionStarting = false;
+                            console.warn('Recognition start error', e);
+                            // Try to recover from 'recognition has already started'
+                            const msg = (e && e.message) || '';
+                            if ((e && e.name === 'InvalidStateError') || msg.toLowerCase().includes('already started')) {
+                                if (this._recognitionRetry < 1) {
+                                    this._recognitionRetry += 1;
+                                    try {
+                                        this.recognition.stop();
+                                    } catch (stopErr) {
+                                        console.warn('Stop during recovery failed', stopErr);
+                                    }
+                                    setTimeout(() => {
+                                        try {
+                                            this._recognitionStarting = true;
+                                            this.recognition.start();
+                                        } catch (e2) {
+                                            this._recognitionStarting = false;
+                                            console.warn('Recovery start failed', e2);
+                                            this.addNotification('Impossible de démarrer la reconnaissance après tentative de récupération', 'error');
+                                            this.remoteListening = false;
+                                        }
+                                    }, 200);
+                                    return;
+                                }
+                            }
+                            this.addNotification('Impossible de démarrer la reconnaissance vocale: ' + (e.message || e), 'error');
+                            // ensure flag reflects actual state
+                            this.remoteListening = false;
+                        }
+                    }
+                },
+
+                async fetchFiles(path = '') {
+                    const url = path ? `/api/files/list?path=${encodeURIComponent(path)}` : '/api/files/list';
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    if (data.error) {
+                        this.addLog('Erreur fichiers: ' + data.error);
+                    } else {
+                        this.files = data.items;
+                        this.currentPath = data.path;
+                    }
+                },
+
+                async searchFiles() {
+                    if (!this.fileSearch) return this.fetchFiles();
+                    const res = await fetch(`/api/files/search?q=${encodeURIComponent(this.fileSearch)}`);
+                    this.files = await res.json();
+                    this.addLog('Recherche terminée for: ' + this.fileSearch);
+                },
+
+                async openFile(path) {
+                    const res = await fetch('/api/files/open', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ path: path })
+                    });
+                    const data = await res.json();
+                    if (data.error) {
+                        this.addLog('Impossible d\'ouvrir: ' + data.error);
+                    } else {
+                        this.addLog('Ouverture: ' + path.split('/').pop());
+                    }
+                },
+
+                navigateUp() {
+                    if (!this.currentPath || this.currentPath === '/') return;
+                    const parts = this.currentPath.split('/');
+                    parts.pop();
+                    const parent = parts.join('/') || '/';
+                    this.fetchFiles(parent);
+                },
+
+                async fetchTTSSettings() {
+                    const res = await fetch('/api/tts/settings');
+                    const data = await res.json();
+                    if (!data.error) this.ttsSettings = data;
+                },
+
+                async updateTTS() {
+                    await fetch('/api/tts/settings', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(this.ttsSettings)
+                    });
+                },
+
+                async fetchSecuritySettings() {
+                    const res = await fetch('/api/security/settings');
+                    const data = await res.json();
+                    if (!data.error) this.securitySettings = data;
+                },
+
+                async updateSecuritySettings() {
+                    await fetch('/api/security/settings', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(this.securitySettings)
+                    });
+                },
+
+                async fetchInferredHistory() {
+                    const res = await fetch('/api/history/inferred');
+                    const data = await res.json();
+                    if (Array.isArray(data)) this.inferredHistory = data;
+                },
+
+                addNotification(message, type = 'info') {
+                    const id = Date.now();
+                    this.notifications.push({ id, message, type });
+                    setTimeout(() => {
+                        this.notifications = this.notifications.filter(n => n.id !== id);
+                    }, 5000);
+                },
+
+                updateAccentColor() {
+                    document.documentElement.style.setProperty('--accent-color', this.accentColor);
+                },
+
+                updateQRCode() {
+                    const url = this.manualTunnelUrl || this.sysInfo.mobile_url;
+                    if (!url) return;
+
+                    const qrcodeContainer = document.getElementById("qrcode");
+                    if (qrcodeContainer) {
+                        qrcodeContainer.innerHTML = "";
+                        new QRCode(qrcodeContainer, {
+                            text: url,
+                            width: 140,
+                            height: 140,
+                            colorDark: "#000000",
+                            colorLight: "#ffffff",
+                            correctLevel: QRCode.CorrectLevel.H
+                        });
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,17 @@
+[Unit]
+Description=Sam-Core Tunnel HTTPS (localhost.run)
+After=network-online.target sam-assistant.service
+Wants=network-online.target
+Requires=sam-assistant.service
+
+[Service]
+Type=simple
+WorkingDirectory=/home/samson/argentIA
+ExecStart=/bin/bash /home/samson/argentIA/assistant_voix/tunnel.sh
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

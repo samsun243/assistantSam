@@ -1,0 +1,112 @@
+# ============================================================
+# .gitignore - Sam Assistant / Argent IA - PRIMS-TECH
+# ============================================================
+
+# --- Environments virtuels (JAMAIS pusher - contiennent des Go de libs) ---
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+assistant_voix/.venv/
+
+# --- Modèles IA (fichiers GGUF très lourds) ---
+*.gguf
+*.bin
+*.safetensors
+*.onnx
+*.pt
+*.pth
+Model_IA/
+model/Model_IA/
+assistant_voix/model/
+
+# --- Dossier pywine (environnement Windows/Wine inutile sur git) ---
+pywine/
+
+# --- Fichiers binaires Windows & installeurs ---
+mt5setup.exe
+python-3.10.11-amd64.exe
+python-3.10.11-embed-amd64.zip
+get-pip.py
+*.exe
+*.dll
+*.zip
+*.msi
+
+# --- Fichiers médias lourds ---
+*.mp4
+*.mp3
+*.avi
+*.mkv
+*.mov
+video_studio/renders/
+video_studio/output/
+video_studio/assets/audio/
+video_studio/assets/images/
+
+# --- Données & bases de données ---
+data/*.db
+data/logs/
+*.db
+*.sqlite
+*.sqlite3
+
+# --- Logs ---
+*.log
+agent_output.log
+render.log
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+.installed.cfg
+MANIFEST
+dist/
+build/
+eggs/
+.eggs/
+lib/
+lib64/
+wheels/
+*.egg-link
+
+# --- Tests & cache ---
+.pytest_cache/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+nosetests.xml
+coverage.xml
+pytestdebug.log
+
+# --- Secrets & configs sensibles ---
+.env
+config/security.yaml
+config/spotify_token.json
+
+# --- IDEs ---
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# --- Divers ---
+tmp/
+scratch/
+__pypackages__/
+.mypy_cache/
+.dmypy.json
+.pyre/
+.pytype/
+cython_debug/
+.python-version
+.cache
