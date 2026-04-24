@@ -466,8 +466,16 @@ def system_control():
     elif action == 'scroll_down':
         platform_manager.scroll_down(10)
     elif action == 'click':
-        import subprocess
-        subprocess.run(["ydotool", "click", "0xC0"])
+        try:
+            import pyautogui
+            import os
+            if 'DISPLAY' not in os.environ:
+                os.environ['DISPLAY'] = ':0'
+            if 'XAUTHORITY' not in os.environ:
+                os.environ['XAUTHORITY'] = os.path.expanduser('~/.Xauthority')
+            pyautogui.click()
+        except:
+            pass
     elif action == 'unlock':
         # Trigger UNLOCK mode via assistant
         if assistant_ref:

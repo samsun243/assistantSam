@@ -473,9 +473,15 @@
                         </div>
                         
                         <div x-show="micSource === 'web' && sysInfo && sysInfo.has_tunnel" class="mt-4">
-                            <a :href="sysInfo.mobile_url" target="_blank" class="text-[10px] font-bold text-accent/60 hover:text-accent flex items-center justify-center gap-2">
-                                <i class="fas fa-link"></i> LIEN MICRO SÉCURISÉ ACTIF
-                            </a>
+                            <button @click="navigator.clipboard.writeText(sysInfo.mobile_url); addNotification('Lien sécurisé copié !', 'success')" 
+                                class="text-[10px] font-bold text-accent/60 hover:text-accent flex items-center justify-center gap-2 w-full">
+                                <i class="fas fa-copy"></i> COPIER LE LIEN SÉCURISÉ (HTTPS)
+                            </button>
+                        </div>
+                        <div x-show="micSource === 'web' && sysInfo && !sysInfo.has_tunnel" class="mt-4">
+                            <p class="text-[10px] font-bold text-red-400/80 flex items-center justify-center gap-2">
+                                <i class="fas fa-exclamation-triangle"></i> MICRO WEB NÉCESSITE HTTPS (TUNNEL)
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -521,26 +527,32 @@
                     </div>
 
                     <!-- Widget: System Health -->
-                    <div class="bento-item glass-card p-6 flex flex-col items-center justify-center gap-6">
-                        <div class="gauge-container">
-                            <svg class="gauge-svg" width="100" height="100">
-                                <circle class="gauge-bg" cx="50" cy="50" r="40"></circle>
-                                <circle class="gauge-fill" cx="50" cy="50" r="40" :style="'stroke-dasharray: 251.2; stroke-dashoffset: ' + (251.2 * (1 - (sysStats.cpu || 0)/100))"></circle>
-                            </svg>
-                            <div class="absolute inset-0 flex flex-col items-center justify-center">
-                                <span class="text-xl font-display font-bold" x-text="(sysStats.cpu || 0) + '%'"></span>
-                                <span class="text-[8px] uppercase font-black opacity-30">CPU</span>
+                    <div class="bento-item glass-card p-6 flex flex-col justify-center gap-4">
+                        <h3 class="text-[10px] font-black uppercase tracking-widest text-white/30">Santé Système</h3>
+                        <!-- CPU Bar -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between items-center">
+                                <span class="text-[10px] font-bold uppercase tracking-widest text-white/50">CPU</span>
+                                <span class="text-sm font-display font-bold text-accent" x-text="(sysStats.cpu || 0) + '%'"></span>
+                            </div>
+                            <div class="h-2 w-full bg-white/5 rounded-full overflow-hidden">
+                                <div class="h-full bg-accent rounded-full transition-all duration-700" :style="'width: ' + (sysStats.cpu || 0) + '%'"></div>
                             </div>
                         </div>
-                        <div class="gauge-container">
-                            <svg class="gauge-svg" width="100" height="100">
-                                <circle class="gauge-bg" cx="50" cy="50" r="40"></circle>
-                                <circle class="gauge-fill" cx="50" cy="50" r="40" style="stroke: #a855f7;" :style="'stroke-dasharray: 251.2; stroke-dashoffset: ' + (251.2 * (1 - (sysStats.ram || 0)/100))"></circle>
-                            </svg>
-                            <div class="absolute inset-0 flex flex-col items-center justify-center">
-                                <span class="text-xl font-display font-bold" x-text="(sysStats.ram || 0) + '%'"></span>
-                                <span class="text-[8px] uppercase font-black opacity-30">RAM</span>
+                        <!-- RAM Bar -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between items-center">
+                                <span class="text-[10px] font-bold uppercase tracking-widest text-white/50">RAM</span>
+                                <span class="text-sm font-display font-bold text-purple-400" x-text="(sysStats.ram || 0) + '%'"></span>
                             </div>
+                            <div class="h-2 w-full bg-white/5 rounded-full overflow-hidden">
+                                <div class="h-full bg-purple-500 rounded-full transition-all duration-700" :style="'width: ' + (sysStats.ram || 0) + '%'"></div>
+                            </div>
+                        </div>
+                        <!-- Uptime -->
+                        <div class="pt-2 border-t border-white/5 flex justify-between items-center">
+                            <span class="text-[9px] font-bold uppercase tracking-widest text-white/20">Statut</span>
+                            <span class="text-[9px] font-bold text-green-400">● EN LIGNE</span>
                         </div>
                     </div>
 
@@ -979,14 +991,14 @@
 
 
             <!-- Tab: PARAMÈTRES -->
-            <div x-show="tab === 'settings'" x-cloak>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div x-show="tab === 'settings'" x-cloak class="animate-in fade-in zoom-in-95 duration-500">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
 
                     <!-- Left Column: Config & Appearance -->
                     <div class="space-y-8">
 
                         <!-- Accent Color & Themes -->
-                        <div class="glass-card rounded-[2rem] p-8">
+                        <div class="glass-card rounded-3xl md:rounded-[2rem] p-4 md:p-8">
                             <div class="flex items-center gap-4 mb-6">
                                 <div
                                     class="w-10 h-10 rounded-xl bg-accent/20 flex items-center justify-center text-accent">
@@ -1026,7 +1038,7 @@
                         </div>
 
                         <!-- Voice Settings -->
-                        <div class="glass-card rounded-[2rem] p-8">
+                        <div class="glass-card rounded-3xl md:rounded-[2rem] p-4 md:p-8">
                             <div class="flex items-center justify-between mb-8">
                                 <div class="flex items-center gap-4">
                                     <div
@@ -1160,28 +1172,8 @@
                                         @change="updateSecuritySettings()" />
                                 </div>
                                 <div class="flex items-center justify-between">
-                                    <label class="text-[10px] font-bold uppercase tracking-widest opacity-40">Modèle
-                                        IA</label>
-                                    <input type="text" x-model="securitySettings.ai_model"
-                                        @change="updateSecuritySettings()"
-                                        class="bg-black/40 border border-white/10 rounded-xl p-1 text-xs focus:outline-none focus:border-accent/40 shadow-inner" />
-                                </div>
-                                <div>
-                                    <p class="text-[10px] text-white/40 italic mb-2">Historique des commandes inférées
-                                    </p>
-                                    <div class="max-h-32 overflow-y-auto bg-black/20 p-3 rounded-lg">
-                                        <template x-if="inferredHistory.length === 0">
-                                            <p class="text-[11px] text-white/30 italic">Aucun enregistrement</p>
-                                        </template>
-                                        <template x-for="entry in inferredHistory" :key="entry.timestamp">
-                                            <div class="text-[11px] text-white/80 mb-1">
-                                                <span
-                                                    x-text="new Date(entry.timestamp*1000).toLocaleTimeString()"></span>
-                                                :
-                                                <span x-text="entry.command"></span>
-                                            </div>
-                                        </template>
-                                    </div>
+                                    <label class="text-[10px] font-bold uppercase tracking-widest opacity-40">Moteur Intelligence Artificielle</label>
+                                    <span class="bg-accent/20 text-accent font-bold px-3 py-1 rounded-lg text-[10px] uppercase">Mistral 7B (GGUF) Actif</span>
                                 </div>
                             </div>
                         </div>
@@ -1740,12 +1732,14 @@
                 sendSystemAction(action) {
                     const headers = { 'Content-Type': 'application/json' };
                     if (this.apiToken) headers['X-API-Token'] = this.apiToken;
+                    const labels = { scroll_up: '⬆ Scroll Haut', scroll_down: '⬇ Scroll Bas', click: '🖱 Clic', unlock: '🔓 Déverrouillage' };
                     fetch('/api/system/control', {
                         method: 'POST',
                         headers,
                         body: JSON.stringify({ action: action })
                     })
                     .then(r => r.json())
+                    .then(() => this.addNotification(labels[action] || action, 'info'))
                     .catch(e => this.addNotification('Erreur contrôle système', 'error'));
                 },
 

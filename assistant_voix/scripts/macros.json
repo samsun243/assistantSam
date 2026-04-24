@@ -1,16 +1,14 @@
 {
-  "ferme tout": [
-    "pkill firefox",
-    "pkill chrome",
-    "pkill spotify"
+  "Supervision Trading": [
+    "xdg-open https://www.binance.com/fr/trade/BTC_USDT &",
+    "xdg-open https://www.tradingview.com/chart/ &"
   ],
-  "mode travail": [
-    "xdg-open https://github.com &",
-    "xdg-open https://stackoverflow.com &",
-    "code &"
+  "Mode Dev (Argent IA)": [
+    "code /home/samson/argentIA &",
+    "gnome-terminal --working-directory=/home/samson/argentIA &"
   ],
-  "mode détente": [
-    "xdg-open https://youtube.com &",
-    "xdg-open https://spotify.com &"
+  "Détente / Focus": [
+    "xdg-open https://open.spotify.com &",
+    "xdg-open https://www.youtube.com &"
   ]
 }

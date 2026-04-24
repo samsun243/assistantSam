@@ -380,20 +380,17 @@ class PlatformManager:
     def scroll(self, amount: int):
         """Scroll up or down. Positive for up, negative for down."""
         if self.is_linux:
-            import shutil
-            if shutil.which('ydotool'):
-                # ydotool mouse wheel: 0 1 for up, 0 -1 for down
-                direction = 1 if amount > 0 else -1
-                for _ in range(abs(amount)):
-                    self._run_cmd(["ydotool", "click", "0xC1"]) # Mouse wheel up
-                    time.sleep(0.05)
-                return True
-        
+            import os
+            if 'DISPLAY' not in os.environ:
+                os.environ['DISPLAY'] = ':0'
+            if 'XAUTHORITY' not in os.environ:
+                os.environ['XAUTHORITY'] = os.path.expanduser('~/.Xauthority')
+                
         if PYAUTOGUI_AVAILABLE:
             try:
                 pyautogui.scroll(amount * 10)
                 return True
-            except:
+            except Exception as e:
                 pass
         return False
 
