@@ -74,29 +74,137 @@ class FileManagerPlugin(BasePlugin):
         except Exception as e:
             return {"error": str(e)}
 
+    # --- JARVIS EXTRACT: FILE SORTING ---
+    EXTENSIONS = {
+        "Images"   : [".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tiff", ".webp", ".svg", ".ico", ".heic", ".raw"],
+        "Videos"   : [".mp4", ".avi", ".mkv", ".mov", ".wmv", ".flv", ".webm", ".m4v", ".mpg", ".mpeg", ".3gp", ".ts"],
+        "Musique"  : [".mp3", ".wav", ".flac", ".aac", ".ogg", ".wma", ".m4a", ".opus", ".aiff"],
+        "Documents": [".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt", ".odt", ".ods", ".odp", ".rtf", ".csv", ".epub"],
+        "Archives" : [".zip", ".rar", ".7z", ".tar", ".gz", ".bz2", ".xz", ".iso"],
+        "Code"     : [".py", ".js", ".html", ".css", ".java", ".cpp", ".c", ".h", ".cs", ".php", ".json", ".xml", ".yaml", ".yml", ".sh", ".ts", ".go", ".rs"],
+        "Executables": [".apk", ".deb", ".rpm", ".run", ".bin", ".sh", ".AppImage", ".exe", ".msi"],
+    }
+
+    def _trouver_extension(self, ext):
+        for categorie, extensions in self.EXTENSIONS.items():
+            if ext.lower() in extensions:
+                return categorie
+        return "Autres"
+
+    def trier_par_type(self, cible):
+        import shutil
+        import time
+        if not cible or not os.path.exists(cible):
+            return False, "Dossier invalide."
+        deplacements, erreurs = 0, 0
+        categories = {}
+        for item in os.scandir(cible):
+            if not item.is_file():
+                continue
+            ext = Path(item.name).suffix
+            categorie = self._trouver_extension(ext)
+            dest_dir = os.path.join(cible, categorie)
+            try:
+                os.makedirs(dest_dir, exist_ok=True)
+                dest_path = os.path.join(dest_dir, item.name)
+                if os.path.exists(dest_path):
+                    base = Path(item.name).stem
+                    dest_path = os.path.join(dest_dir, f"{base}_{int(time.time())}{ext}")
+                shutil.move(item.path, dest_path)
+                deplacements += 1
+                categories[categorie] = categories.get(categorie, 0) + 1
+            except Exception as e:
+                erreurs += 1
+        
+        if deplacements > 0:
+            resume = ", ".join([f"{v} {k}" for k, v in categories.items()])
+            return True, f"J'ai trié {deplacements} fichiers : {resume}."
+        return True, "Il n'y avait aucun fichier à trier."
+
+    def trier_par_date(self, cible):
+        import shutil
+        import time
+        from datetime import datetime
+        if not cible or not os.path.exists(cible):
+            return False, "Dossier invalide."
+        deplacements, erreurs = 0, 0
+        for item in os.scandir(cible):
+            if not item.is_file():
+                continue
+            try:
+                mtime = item.stat().st_mtime
+                date = datetime.fromtimestamp(mtime)
+                annee = str(date.year)
+                mois = date.strftime("%m - %B")
+                dest_dir = os.path.join(cible, annee, mois)
+                os.makedirs(dest_dir, exist_ok=True)
+                dest_path = os.path.join(dest_dir, item.name)
+                if os.path.exists(dest_path):
+                    base = Path(item.name).stem
+                    ext = Path(item.name).suffix
+                    dest_path = os.path.join(dest_dir, f"{base}_{int(time.time())}{ext}")
+                shutil.move(item.path, dest_path)
+                deplacements += 1
+            except Exception:
+                erreurs += 1
+        if deplacements > 0:
+            return True, f"J'ai rangé {deplacements} fichiers par date de création."
+        return True, "Aucun fichier à trier."
+
     def get_commands(self):
         """File management voice commands."""
         return {
             "ouvre mon dossier personnel": "OPEN_HOME",
-            "ouvre le dossier downloads": "OPEN_DOWNLOADS",
+            "ouvre le dossier téléchargements": "OPEN_DOWNLOADS",
+            "trie mes téléchargements par type": "SORT_DOWNLOADS_TYPE",
+            "trie mes téléchargements par date": "SORT_DOWNLOADS_DATE",
+            "trie mon bureau par type": "SORT_DESKTOP_TYPE",
             "cherche le fichier": "SEARCH_FILE"
         }
 
     def execute(self, phrase, action, arg=""):
         """Execute a file management command."""
+        downloads_path = str(Path.home() / "Downloads")
+        downloads_fr = str(Path.home() / "Téléchargements")
+        dl_path = downloads_fr if os.path.exists(downloads_fr) else downloads_path
+        
+        desktop_path = str(Path.home() / "Desktop")
+        desktop_fr = str(Path.home() / "Bureau")
+        dt_path = desktop_fr if os.path.exists(desktop_fr) else desktop_path
+
         if action == "OPEN_HOME":
             self.open_file(str(Path.home()))
             self.speak("J'ouvre votre dossier personnel.")
             return True
         elif action == "OPEN_DOWNLOADS":
-            downloads = str(Path.home() / "Downloads")
-            if os.path.exists(downloads):
-                self.open_file(downloads)
+            if os.path.exists(dl_path):
+                self.open_file(dl_path)
                 self.speak("J'ouvre votre dossier de téléchargements.")
                 return True
             else:
                 self.speak("Le dossier téléchargements est introuvable.")
                 return False
+        elif action == "SORT_DOWNLOADS_TYPE":
+            if os.path.exists(dl_path):
+                self.speak("Je trie vos téléchargements par type, un instant...")
+                ok, msg = self.trier_par_type(dl_path)
+                self.speak(msg)
+                return True
+            return False
+        elif action == "SORT_DOWNLOADS_DATE":
+            if os.path.exists(dl_path):
+                self.speak("Je trie vos téléchargements chronologiquement...")
+                ok, msg = self.trier_par_date(dl_path)
+                self.speak(msg)
+                return True
+            return False
+        elif action == "SORT_DESKTOP_TYPE":
+            if os.path.exists(dt_path):
+                self.speak("Je range votre bureau par type de fichier...")
+                ok, msg = self.trier_par_type(dt_path)
+                self.speak(msg)
+                return True
+            return False
         elif action == "SEARCH_FILE":
             self.speak(f"Recherche de {arg} en cours...")
             results = self.search_files(arg)

@@ -64,24 +64,20 @@ class StrategyEngine:
         signal = "HOLD"
         
         # --- LOGIQUE D'ACHAT (CONFLUENCE) ---
-        # A. Tendance haussière : au dessus de l'EMA 200
-        # B. Momentum : Croisement MACD Haussier
-        # C. Zone : RSI < 60 (pas encore en sur-achat)
-        # D. Support : Proche ou rebond sur la bande de Bollinger inférieure
-        if close > ema_200:
-            if bullish_macd and rsi < 60:
-                if close <= bb_lower * 1.01: # Rebond sur le bas de Bollinger
-                    signal = "BUY"
+        # Stratégie 1 (Tendance) : Au-dessus de l'EMA 200 + Croisement MACD haussier + Pas en sur-achat
+        # Stratégie 2 (Rebond) : RSI extrême (< 30) au contact de la bande inférieure de Bollinger
+        if close > ema_200 and bullish_macd and rsi < 70:
+            signal = "BUY"
+        elif rsi < 30 and close <= bb_lower * 1.005:
+            signal = "BUY"
                     
         # --- LOGIQUE DE VENTE (CONFLUENCE) ---
-        # A. Tendance baissière ou essoufflement : sous l'EMA 200 ou prix s'écarte trop
-        # B. Momentum : Croisement MACD Baissier
-        # C. Zone : RSI > 40
-        # D. Résistance : Proche ou rejet de la bande de Bollinger supérieure
-        elif close < ema_200:
-            if bearish_macd and rsi > 40:
-                if close >= bb_upper * 0.99: # Rejet sur le haut de Bollinger
-                    signal = "SELL"
+        # Stratégie 1 (Tendance) : Sous l'EMA 200 + Croisement MACD baissier + Pas en sur-vente
+        # Stratégie 2 (Rejet) : RSI extrême (> 70) au contact de la bande supérieure de Bollinger
+        if close < ema_200 and bearish_macd and rsi > 30:
+            signal = "SELL"
+        elif rsi > 70 and close >= bb_upper * 0.995:
+            signal = "SELL"
 
         # 3. Filtrage par sentiment (IA)
         if signal == "BUY" and sentiment_score < -0.2:

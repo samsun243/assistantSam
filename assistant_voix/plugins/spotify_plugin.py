@@ -96,35 +96,70 @@ class SpotifyPlugin(BasePlugin):
             # Only print initialization errors once or if significant
             return False
 
+    def _playerctl(self, command):
+        """Execute a playerctl command (Jarvis extraction)."""
+        import subprocess
+        try:
+            subprocess.run(["playerctl", "-p", "spotify", command], check=True, capture_output=True)
+            return True
+        except Exception:
+            try:
+                # Fallback to general playerctl if spotify specific fails
+                subprocess.run(["playerctl", command], check=True, capture_output=True)
+                return True
+            except Exception:
+                import pyautogui
+                if command == "play-pause": pyautogui.press('playpause')
+                elif command == "next": pyautogui.press('nexttrack')
+                elif command == "previous": pyautogui.press('prevtrack')
+                return True
+
     def execute(self, phrase: str, action: str, arg: str = '') -> bool:
-        if not self._ensure_client():
-            print('Spotify plugin: Client not authorized. Please link your account.')
-            return False
+        use_api = self._ensure_client()
 
         try:
             if action == 'PLAY':
-                try:
-                    self.client.start_playback()
-                    return True
-                except Exception as e:
-                    print(f"Spotify API playback failed: {e}")
-                    uri = 'https://open.spotify.com'
+                if use_api:
+                    try:
+                        self.client.start_playback()
+                        return True
+                    except Exception as e:
+                        print(f"Spotify API playback failed: {e}")
+                
+                # Fallback Jarvis playerctl
+                if not use_api or arg:
                     if arg:
-                        if arg.startswith('spotify:') or arg.startswith('http'):
-                            uri = arg
-                        else:
-                            uri = f"https://open.spotify.com/track/{arg}"
-                    self._open_uri(uri)
-                    return True
+                        uri = arg if arg.startswith('http') else f"https://open.spotify.com/search/{arg}"
+                        import webbrowser
+                        webbrowser.open(uri)
+                        return True
+                    else:
+                        return self._playerctl("play")
+
             if action == 'PAUSE':
-                self.client.pause_playback()
-                return True
+                if use_api:
+                    try:
+                        self.client.pause_playback()
+                        return True
+                    except Exception: pass
+                return self._playerctl("pause")
+
             if action == 'NEXT':
-                self.client.next_track()
-                return True
+                if use_api:
+                    try:
+                        self.client.next_track()
+                        return True
+                    except Exception: pass
+                return self._playerctl("next")
+
             if action == 'PREV':
-                self.client.previous_track()
-                return True
+                if use_api:
+                    try:
+                        self.client.previous_track()
+                        return True
+                    except Exception: pass
+                return self._playerctl("previous")
+                
         except Exception as e:
             print(f"Spotify execution error: {e}")
             return False
